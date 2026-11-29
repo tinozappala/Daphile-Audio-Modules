@@ -1,0 +1,109 @@
+{
+  "status": "qualified experimental baseline, level A remains open",
+  "module": "0.4.76",
+  "release_sha256": "dc3ee889eda25782b7e9906f281b122971b69ba1436b50cc5f50a055da52029f",
+  "digital": [
+    {
+      "index": 0,
+      "kind": "flat",
+      "rate": 44100,
+      "source_verified_frames": 132300,
+      "captured_frames": 749700,
+      "seconds": 17,
+      "status": "FLAT_EXACT_AT_CAPTURE"
+    },
+    {
+      "index": 1,
+      "kind": "dop",
+      "rate": 176400,
+      "source_verified_frames": 529200,
+      "captured_frames": 529200,
+      "seconds": 3,
+      "status": "DOP_MARKERS_AND_SOURCE_MATCH_AT_CAPTURE"
+    },
+    {
+      "index": 2,
+      "kind": "dop",
+      "rate": 352800,
+      "source_verified_frames": 1058400,
+      "captured_frames": 1058400,
+      "seconds": 3,
+      "status": "DOP_MARKERS_AND_SOURCE_MATCH_AT_CAPTURE"
+    },
+    {
+      "index": 3,
+      "kind": "dop",
+      "rate": 705600,
+      "source_verified_frames": 2116800,
+      "captured_frames": 2116800,
+      "seconds": 3,
+      "status": "DOP_MARKERS_AND_SOURCE_MATCH_AT_CAPTURE"
+    },
+    {
+      "index": 4,
+      "kind": "flat",
+      "rate": 48000,
+      "source_verified_frames": 144000,
+      "captured_frames": 816000,
+      "seconds": 17,
+      "status": "FLAT_EXACT_AT_CAPTURE"
+    }
+  ],
+  "source_verified_frames": 3980700,
+  "captured_frames": 5270100,
+  "capture_seconds": 43,
+  "trace": {
+    "duration_s": 338.988997442,
+    "selections": 55,
+    "markers": 114,
+    "ordinary_xrun": 0,
+    "transition_xrun": 0,
+    "per_cpu_stats": {
+      "cpu3": {
+        "entries": 15,
+        "overrun": 0,
+        "commit overrun": 0,
+        "dropped events": 0
+      },
+      "cpu2": {
+        "entries": 29,
+        "overrun": 0,
+        "commit overrun": 0,
+        "dropped events": 0
+      },
+      "cpu1": {
+        "entries": 62,
+        "overrun": 0,
+        "commit overrun": 0,
+        "dropped events": 0
+      },
+      "cpu0": {
+        "entries": 8,
+        "overrun": 0,
+        "commit overrun": 0,
+        "dropped events": 0
+      }
+    }
+  },
+  "policy": {
+    "before_checks": 31,
+    "after_checks": 32,
+    "persistence": {
+      "kernel": true,
+      "release": true,
+      "policies": true,
+      "runlevels": true,
+      "governors": true,
+      "same_boot": true,
+      "user_queue_profile_rme": true,
+      "audio_children_recreated": true
+    },
+    "limitations": [
+      "exclusive kernel syscall writer proof unavailable; current kernel lacks sched syscall tracepoints",
+      "scanner/decoder policy outside active PCM observation; no new writer assigned",
+      "governor/default affinity primary configuration observed, exact write origin not traced"
+    ],
+    "writes": 0
+  },
+  "scope": "physical digital RME pre-FX windows; continuous XRUN campaign; read-only policy contract; not continuous payload during transitions or native DSD/analog qualification"
+}

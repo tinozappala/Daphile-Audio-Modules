@@ -1,0 +1,165 @@
+{
+  "schema": 2,
+  "hardware": "HP t630 Thin Client",
+  "firmware": "fw2611280799",
+  "kernel": "6.12.117-rt23-daphile-a07-transition-lab",
+  "release": "0.4.76",
+  "release_sha256": "dc3ee889eda25782b7e9906f281b122971b69ba1436b50cc5f50a055da52029f",
+  "online": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "mode": "NATIVE_OWNERS_READONLY_CONTRACT",
+  "sources": {
+    "spacd": "72dfa0f7ac2818e502187442c30d3d88c6562ab939b2c222c1c38b37f0f41e1c",
+    "darc-irq-lifecycle.sh": "47e68fad7caa824063a9a1c1b42d0d7759bac308f238aa8b9b9205e4be13b011",
+    "mediaserver": "39c990a7dfc99f75abaa023647cfe0d1aa704eccf7c613aece49031654dabd18",
+    "pcm_pipeline.py": "b4a4ea0b0febb47fa03d621706af8d2838a88b392476835aa4eda315cabcdc4c",
+    "pcm_gate.py": "5a7fe3ed2261d41d7f865f04b131b24e4df51557bc6afc360a67734bd205eb92",
+    "camilladsp": "e8ab3b51ed01e40b86f3cff1a04cf3087ba938c22947732a60b36403ac95670f",
+    "squeezelite": "7555832f4a930e00e11ebd7529a9ecab5a4d1e11a979c003bfb8ea641c4f0846",
+    "broker.py": "efbde66b2581b967c3a0b5296b53bf00f496bfcf80349c992bdb1f2b929fcd1b",
+    "native_player.py": "7894003d2069e3a29a866fd2769b78a4a5059884abce899197dc4f27546f22cd"
+  },
+  "rules": [
+    {
+      "id": "usb_irq_rt",
+      "owner": "spacd / darc-irq-lifecycle.sh",
+      "value": {
+        "scheduler": 1,
+        "priority": 80,
+        "affinity": "kernel-selected effective CPU within online mask"
+      },
+      "provenance": "exact spacd init_irq_pry and helper acquire/release; startup default 40, active 80, helper release 40, global shutdown reset 50; no affinity writer added",
+      "qualification": "primary owner from exact source and runtime readback, not exclusive syscall proof"
+    },
+    {
+      "id": "squeezelite_output",
+      "owner": "Squeezelite native pthread_setschedparam",
+      "value": {
+        "scheduler": 1,
+        "priority": 45,
+        "priority_option": 45,
+        "affinity": "online"
+      },
+      "provenance": "exact executable option -p and call-site fbee, one FIFO thread runtime",
+      "qualification": "primary owner from static binary and runtime readback"
+    },
+    {
+      "id": "squeezelite_nice",
+      "owner": "spacd startSqueezelite",
+      "value": {
+        "nice": -20
+      },
+      "provenance": "exact payload line 834 exec nice -n -20; native non-BruteFIR path",
+      "qualification": "primary owner from exact source and runtime parent/readback"
+    },
+    {
+      "id": "camilla_launch",
+      "owner": "PCMPipeline.spawn",
+      "value": {
+        "scheduler": 1,
+        "priority": 10,
+        "affinity": "online"
+      },
+      "provenance": "pcm_pipeline.py 146-147, verified before exec; ordinary native threads inherit, no separate logger override",
+      "qualification": "source and runtime"
+    },
+    {
+      "id": "camilla_native_promotion",
+      "owner": "CamillaDSP audio_thread_priority",
+      "value": {
+        "scheduler": 1073741825,
+        "priority": 10,
+        "threads": [
+          "processing",
+          "AlsaPlayback"
+        ]
+      },
+      "provenance": "exact engine binary promote_current_thread_to_real_time and static call sites; FIFO10 with SCHED_RESET_ON_FORK",
+      "qualification": "primary owner from exact binary and runtime readback"
+    },
+    {
+      "id": "loopback_capture",
+      "owner": "PCMPipeline.spawn",
+      "value": {
+        "scheduler": 1,
+        "priority": 10,
+        "affinity": "online"
+      },
+      "provenance": "arecord non-deferred owned child",
+      "qualification": "source and runtime"
+    },
+    {
+      "id": "pcm_gate",
+      "owner": "peq.pcm_gate.main",
+      "value": {
+        "scheduler": 1,
+        "priority": 10,
+        "affinity": "online"
+      },
+      "provenance": "deferred launcher; gate sets and verifies FIFO after initialization; no duplicate launch priority setter",
+      "qualification": "source and runtime"
+    },
+    {
+      "id": "lms",
+      "owner": "OpenRC mediaserver",
+      "value": {
+        "scheduler": 0,
+        "priority": 0,
+        "nice": -10,
+        "affinity": "online"
+      },
+      "provenance": "exact /etc/init.d/mediaserver --nicelevel",
+      "qualification": "source and runtime"
+    },
+    {
+      "id": "housekeeping",
+      "owner": "native service launch/default inheritance",
+      "value": {
+        "scheduler": 0,
+        "priority": 0,
+        "nice": 0,
+        "affinity": "online",
+        "roles": [
+          "spacd",
+          "broker",
+          "RME worker",
+          "Camilla worker",
+          "RAM cache"
+        ]
+      },
+      "provenance": "runtime readback, no new writer or forced segregation",
+      "qualification": "observed baseline; exclusivity not traced"
+    },
+    {
+      "id": "cpu_governor",
+      "owner": "current native kernel/boot configuration",
+      "value": {
+        "governor": "ondemand"
+      },
+      "provenance": "before/after reboot and runtime; performance governor rejected in prior A/B/A",
+      "qualification": "observed baseline; exact writer not independently traced"
+    },
+    {
+      "id": "affinity",
+      "owner": "kernel/default inheritance; no active DARC affinity writer",
+      "value": {
+        "application_mask": "online",
+        "fixed_pin": false
+      },
+      "provenance": "nine rejected A/B/A interventions, boot persistence; legacy guard inactive",
+      "qualification": "observed baseline; not exhaustive writer proof"
+    }
+  ],
+  "gate": {
+    "legacy_guard_active": false,
+    "require_pcm_active": true,
+    "require_scan_idle": true,
+    "scanner_policy": "not asserted when scanner absent; separately qualify scanner and decoder",
+    "syscall_exclusive_writer_proof": "unavailable on current kernel: syscalls tracepoints absent",
+    "action": "report drift only; no automatic writes or daemon; any tuning requires matched A/B/A"
+  }
+}
