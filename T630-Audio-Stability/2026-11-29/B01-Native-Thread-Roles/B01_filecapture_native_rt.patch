@@ -1,0 +1,67 @@
+--- a/src/file_backend/device.rs
++++ b/src/file_backend/device.rs
+@@ -743,6 +743,49 @@
+                 };
+                 match file_res {
+                     Ok(mut file) => {
++                        // Daphile's FIFO input may be opened by a normally scheduled
++                        // engine. Opt in only on the native Linux (non-RTKit) build.
++                        // Promote this audio thread after setup, before readiness.
++                        #[cfg(all(target_os = "linux", not(feature = "rtkit")))]
++                        let darc_rt_handle = if std::env::var("DAPHILE_RT_FILE_CAPTURE")
++                            .as_deref() == Ok("1")
++                        {
++                            use crate::utils::rt_priority::{
++                                demote_current_thread_from_real_time,
++                                promote_current_thread_to_real_time,
++                            };
++                            let error = match promote_current_thread_to_real_time(
++                                chunksize as u32, capture_samplerate as u32,
++                            ) {
++                                Ok(handle) => {
++                                    // The Daphile contract is FIFO 10, allowing RESET_ON_FORK.
++                                    let mut param = nix::libc::sched_param { sched_priority: 0 };
++                                    let policy = unsafe { nix::libc::sched_getscheduler(0) };
++                                    let rc = unsafe { nix::libc::sched_getparam(0, &mut param) };
++                                    if policy >= 0
++                                        && (policy & !nix::libc::SCHED_RESET_ON_FORK)
++                                            == nix::libc::SCHED_FIFO
++                                        && rc == 0 && param.sched_priority == 10
++                                    {
++                                        Ok(handle)
++                                    } else {
++                                        let _ = demote_current_thread_from_real_time(handle);
++                                        Err("FileCapture FIFO10 readback differs".to_string())
++                                    }
++                                }
++                                Err(err) => Err(format!("FileCapture RT promotion failed: {err}")),
++                            };
++                            match error {
++                                Ok(handle) => Some(handle),
++                                Err(err) => {
++                                    let _ = status_channel.send(StatusMessage::CaptureError(err));
++                                    barrier.wait();
++                                    return;
++                                }
++                            }
++                        } else {
++                            None
++                        };
+                         match status_channel.send(StatusMessage::CaptureReady) {
+                             Ok(()) => {}
+                             Err(_err) => {}
+@@ -761,6 +804,14 @@
+ 
+                         debug!("starting captureloop");
+                         capture_loop(file, params, msg_channels, resampler);
++                        #[cfg(all(target_os = "linux", not(feature = "rtkit")))]
++                        if let Some(handle) = darc_rt_handle {
++                            if let Err(err) = crate::utils::rt_priority::
++                                demote_current_thread_from_real_time(handle)
++                            {
++                                warn!("FileCapture RT demotion failed: {err}");
++                            }
++                        }
+                     }
+                     Err(err) => {
+                         let send_result =
