@@ -1,0 +1,199 @@
+{
+  "snapshot": "2026-12-01",
+  "module_version": "0.4.82",
+  "scope": "Public aggregates only. Original operational journals remain private.",
+  "master_plan_status": {
+    "A": "CLOSED_WITH_RESERVATIONS",
+    "B": "IN_PROGRESS",
+    "C": "OPEN",
+    "D": "OPEN"
+  },
+  "worker_ab": {
+    "receipt_sha256": "e2efb03ab9bc988e0a9b5a5deef7dd513b9d71226792baf27171311ff90433ff",
+    "scope": "same source manifest/profile/RME, physical .81 versus .82, four adjacent 5-second blocks per format; descriptive, not isolated causal evidence, payload and final A/B/A required before promotion",
+    "rows_by_transport_rate_hz": {
+      "176400": {
+        "worker_before_pct_core": 3.069177200807306,
+        "worker_after_pct_core": 1.4502054887148472,
+        "reduction_pct": 52.74937242680579,
+        "baseline_block_range_pct": 11.965696840254319,
+        "dac_p99_before_after_us": [
+          121.00000094505958,
+          121.00000003556488
+        ],
+        "native_p99_before_after_us": [
+          121.00000094505958,
+          121.00000003556488
+        ],
+        "nonoverlapping_worker_blocks": true,
+        "interpretation": "descriptive; inspect A/B/A and payload separately before promotion"
+      },
+      "352800": {
+        "worker_before_pct_core": 3.150454271352058,
+        "worker_after_pct_core": 1.468114075222843,
+        "reduction_pct": 53.399924303843875,
+        "baseline_block_range_pct": 12.12047570032196,
+        "dac_p99_before_after_us": [
+          117.99999992945231,
+          120.99999992187804
+        ],
+        "native_p99_before_after_us": [
+          117.99999992945231,
+          120.99999992187804
+        ],
+        "nonoverlapping_worker_blocks": true,
+        "interpretation": "descriptive; inspect A/B/A and payload separately before promotion"
+      },
+      "44100": {
+        "worker_before_pct_core": 14.577782401482716,
+        "worker_after_pct_core": 13.026268437229259,
+        "reduction_pct": 10.643004001045124,
+        "baseline_block_range_pct": 6.662699300211433,
+        "dac_p99_before_after_us": [
+          29.999999242136255,
+          25.99999993435631
+        ],
+        "native_p99_before_after_us": [
+          114.0000022132881,
+          112.9999999420761
+        ],
+        "nonoverlapping_worker_blocks": true,
+        "interpretation": "descriptive; inspect A/B/A and payload separately before promotion"
+      }
+    },
+    "format_labels": {
+      "44100": "PCM44.1",
+      "176400": "DSF64_over_DoP",
+      "352800": "DSF128_over_DoP"
+    },
+    "full_aba_completed": false
+  },
+  "payload": {
+    "receipt_sha256": "0c33354688773beca7e709b4d324fa1f15fac6c30b4503980a0aea599a9e3d5b",
+    "status": "ISO082_SEVEN_HOST_PCM_DOP_PAYLOAD_WINDOWS_INDEPENDENT_PASS",
+    "scope": "Host-side short USB OUT windows, exact chronological source bytes and DoP markers. PCM native bypass, not processed EQ. No full-track/wire/analog/native DSD_U qualification.",
+    "total_matched_frames": 4022241,
+    "cells": {
+      "PCM44100": {
+        "status": "EXACT_SOURCE_WINDOW_INDEPENDENT_PASS",
+        "kind": "PCM",
+        "rate": 44100,
+        "frames": 109877,
+        "dropped": 0
+      },
+      "PCM48000": {
+        "status": "EXACT_SOURCE_WINDOW_INDEPENDENT_PASS",
+        "kind": "PCM",
+        "rate": 48000,
+        "frames": 119558,
+        "dropped": 0
+      },
+      "PCM96000": {
+        "status": "EXACT_SOURCE_WINDOW_INDEPENDENT_PASS",
+        "kind": "PCM",
+        "rate": 96000,
+        "frames": 239044,
+        "dropped": 0
+      },
+      "PCM192000": {
+        "status": "EXACT_SOURCE_WINDOW_INDEPENDENT_PASS",
+        "kind": "PCM",
+        "rate": 192000,
+        "frames": 478064,
+        "dropped": 0
+      },
+      "DOP64": {
+        "status": "EXACT_SOURCE_WINDOW_INDEPENDENT_PASS",
+        "kind": "DoP",
+        "rate": 176400,
+        "frames": 439398,
+        "dropped": 0
+      },
+      "DOP128": {
+        "status": "EXACT_SOURCE_WINDOW_INDEPENDENT_PASS",
+        "kind": "DoP",
+        "rate": 352800,
+        "frames": 878796,
+        "dropped": 0
+      },
+      "DOP256": {
+        "status": "EXACT_SOURCE_WINDOW_INDEPENDENT_PASS",
+        "kind": "DoP",
+        "rate": 705600,
+        "frames": 1757504,
+        "dropped": 0
+      }
+    }
+  },
+  "a07_pcm96_peq_soak": {
+    "result": "PASS_FOR_THIS_THREE_HOUR_CONFIGURATION",
+    "duration_seconds": 10800.061651556,
+    "samples": 1081,
+    "host_telemetry_samples": 162,
+    "observed_xruns": 0,
+    "trace_loss": 0,
+    "api_anomalies": 0,
+    "maximum_sample_gap_seconds": 10.068804,
+    "private_journal_sha256": "039c18df04c06dbeb343d8445e0873ed0d42b7ce34cb6e776dcfaa5c58f22cbe",
+    "trace_sha256": "9a230c874ad2e7b073b3f0f3910f0d23bb92bdc9b2c8599de9babebbe8283c5c",
+    "evidence_basis": "Independent audit recorded in the verified project checkpoint; no soak rerun for publication.",
+    "limits": [
+      "Only PCM96 with PEQ during the observed window",
+      "No claim for other rates or DSF",
+      "No full A or A07 closure",
+      "No full-track payload or analog-output claim"
+    ]
+  },
+  "c_r6_observational": {
+    "receipt_sha256": "58d67e15c223628bf902a3e4ecd1cdb40c242d03c7ab2f1b767a64a58aee3a45",
+    "selected_group": "One observed worker group; runtime identifiers omitted.",
+    "stratum": "Last observed C2, same L2 waker/run, same-L2 migration, normal-traffic window",
+    "cores": [
+      0,
+      1
+    ],
+    "pcm44100": {
+      "counts": [
+        985,
+        1038
+      ],
+      "wake_to_run_p99_us": [
+        31,
+        31
+      ]
+    },
+    "pcm96000": {
+      "counts": [
+        1396,
+        1492
+      ],
+      "wake_to_run_p99_us": [
+        32,
+        32
+      ]
+    },
+    "limits": [
+      "Observational, not a causal intervention",
+      "Idle observation is not hardware C-state cost",
+      "Active-core tails with no migration remain",
+      "Cross-L2 cells lack sufficient matched samples on both cores",
+      "No permanent CPU1 affinity promoted"
+    ]
+  },
+  "b15": {
+    "status": "NOT_PROMOTED",
+    "receipt_sha256": "7c9f8ea6886781882b0022c6a075559ead10b72da5cf75817bb48429975164e3",
+    "fixture_comparisons_passed": 44,
+    "limits": [
+      "Fixture is not full-worker or hardware qualification",
+      "Windows quantized CPU timer; not a Linux regression measurement",
+      "Not included in version 0.4.82"
+    ]
+  },
+  "remaining_gates": [
+    "Fresh verified physical backup and physical recovery path",
+    "Matched full A/B/A where required",
+    "Remaining kernel and buffer matrix with stock reference",
+    "B08 and Native qualification in their own version scopes"
+  ]
+}

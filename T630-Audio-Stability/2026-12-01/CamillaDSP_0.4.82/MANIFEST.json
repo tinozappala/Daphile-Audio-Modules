@@ -1,0 +1,260 @@
+{
+  "format": "source-only-with-documentation",
+  "module_version": "0.4.82",
+  "snapshot_date": "2026-12-01",
+  "source_archive_sha256": "d792103e520f31e14bf2151c6f9d1a5e49027317859dd11d642efe500ae71ce2",
+  "source_text_members": 49,
+  "base_public_repository": "https://github.com/tinozappala/Daphile-Audio-Modules",
+  "base_public_commit": "cd9e5c3a4402efd9b8fd4710d72c2adcfe9b9bee",
+  "base_public_snapshot_path": "T630-Audio-Stability/2026-11-29/CamillaDSP_0.4.76",
+  "excluded_binary_members": [
+    {
+      "path": "DaphileCamillaDSP/backend/bin/camilladsp",
+      "sha256": "e8ab3b51ed01e40b86f3cff1a04cf3087ba938c22947732a60b36403ac95670f",
+      "reason": "binary excluded from source-only public archive"
+    },
+    {
+      "path": "DaphileCamillaDSP/backend/pcm-handoff-guard.so",
+      "sha256": "2a921d29ffe2a4df4c0b2034910f1d4483344a3fd42a59de58b375fa7efb207c",
+      "reason": "binary excluded from source-only public archive"
+    }
+  ],
+  "metadata_license_sources": [
+    {
+      "path": "LICENSE",
+      "repository_path": "LICENSE",
+      "git_blob_sha": "dc790a236df0f7039a49a3d6875de6d4bc1f9a75"
+    },
+    {
+      "path": "licenses/CamillaEQ-MIT.txt",
+      "repository_path": "DaphileCamillaDSP/backend/licenses/CamillaEQ-MIT.txt",
+      "git_blob_sha": "3d16703d5b3caecefe48d638d9d94d964853d20d"
+    }
+  ],
+  "files": {
+    "LICENSE": {
+      "sha256": "cfc56074eef91b5afbf3ac246386bf001446c19c1d2a5b8f2c81ef6f3b41992e",
+      "bytes": 1069
+    },
+    "README.md": {
+      "sha256": "8f4409edd4c954c1c85a4915322a8edb86725bf905b197040c14e786999cd4e8",
+      "bytes": 6032
+    },
+    "SOURCE_DELTA.json": {
+      "sha256": "3ee4b286ce5055834dfc8cb89175d99b8fb772c685346f5737cf07c83632e33b",
+      "bytes": 2855
+    },
+    "THIRD_PARTY.md": {
+      "sha256": "e62b373e8188d858f7640b6d0eb429b5e844ff2e63b535796e9b2b12586a706a",
+      "bytes": 1671
+    },
+    "docs/QUALIFICATION_082_AGGREGATE.json": {
+      "sha256": "4802b2e6b8247467b8454eda51db77112109f794c403aec4f978ed9787331a12",
+      "bytes": 6599
+    },
+    "licenses/CamillaEQ-MIT.txt": {
+      "sha256": "742d04c0beae326ae3ccaa2977dd795a0a179f3e152dfe9bc25b38b63e163f40",
+      "bytes": 1069
+    },
+    "source/DaphileCamillaDSP/HTML/EN/plugins/DaphileCamillaDSP/panel.js": {
+      "sha256": "97fbbdb2ed684a0cf788741084f04c4f0b2785f2ab0c6f87e1f30f1b82192bad",
+      "bytes": 231
+    },
+    "source/DaphileCamillaDSP/HTML/EN/plugins/DaphileCamillaDSP/settings-0.4.41.html": {
+      "sha256": "17c4065b23198987ab2bafb4ee5dcdd1c38d6ffeaf313d37670c56f0116eb6e2",
+      "bytes": 717
+    },
+    "source/DaphileCamillaDSP/Plugin.pm": {
+      "sha256": "ed3ef10676aed5d55fa9f68ff99a91d64695ecf7dd34116214115f8f53be66bc",
+      "bytes": 445
+    },
+    "source/DaphileCamillaDSP/Settings.pm": {
+      "sha256": "2734479d7d33a6586b52e31b4ce6c934f661bcc0031b42ce6e8ef99cbe0eb386",
+      "bytes": 464
+    },
+    "source/DaphileCamillaDSP/backend/bridge.py": {
+      "sha256": "ba35bbb1431c1babf9410996d60518e42cc3a147455d4621734ff38aa5d6029c",
+      "bytes": 4199
+    },
+    "source/DaphileCamillaDSP/backend/common.py": {
+      "sha256": "66fa2caba8dd1efd2c17df015ed33fc3daaa90e911848a0f50eb4122f5eae8c6",
+      "bytes": 4993
+    },
+    "source/DaphileCamillaDSP/backend/datc_dac_lease.py": {
+      "sha256": "c241d5730a6291a70f09b65eab055930dd4862e2107d30c3bd53c901326d38b2",
+      "bytes": 3531
+    },
+    "source/DaphileCamillaDSP/backend/datc_output_owner.py": {
+      "sha256": "652e2e4659460dcfa756cc46acd84badc045a22de314b1d5007fc647f12b44f1",
+      "bytes": 4654
+    },
+    "source/DaphileCamillaDSP/backend/datc_pcm_effect.py": {
+      "sha256": "fcf7900e649de381e0bbe5fff9da462d2127009a6f608fd6926e0060531528f8",
+      "bytes": 5530
+    },
+    "source/DaphileCamillaDSP/backend/datc_policy.py": {
+      "sha256": "09a50ccc2e697cdfc1f3b9e1bcf9782f40da20fb33b4208fe34e2ca6841e8a9c",
+      "bytes": 2774
+    },
+    "source/DaphileCamillaDSP/backend/datc_recovery_records.py": {
+      "sha256": "c9478f05189af04627f1aac3f744a9ee68d0a70503cc9aa73e519aa171523f82",
+      "bytes": 7075
+    },
+    "source/DaphileCamillaDSP/backend/licenses/LICENSE_GLPv3.txt": {
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149
+    },
+    "source/DaphileCamillaDSP/backend/licenses/LICENSE_MPL2.0.txt": {
+      "sha256": "86cf9656479f1edb82245b985f4a2cc0d503b945766ebeda4269c60b307699ae",
+      "bytes": 16725
+    },
+    "source/DaphileCamillaDSP/backend/native_audio.py": {
+      "sha256": "4ef1cb7ec53374cb20edf79dc1d03f3977027da0daf43fa439a3adaa0ac867d0",
+      "bytes": 51722
+    },
+    "source/DaphileCamillaDSP/backend/native_player.py": {
+      "sha256": "2859217f0a6610270a80b634245c84f3403445aa08b89094bd9d02e5e549308b",
+      "bytes": 31163
+    },
+    "source/DaphileCamillaDSP/backend/native_recover.py": {
+      "sha256": "29c4e328f4b6324b3e866158a4d50a8af667c1a88962dae68cceea223fb6a15a",
+      "bytes": 4074
+    },
+    "source/DaphileCamillaDSP/backend/native_route.py": {
+      "sha256": "de9dcf64f6d44191a63232c41aed3249813f06724aa9788246c7d1846e49a7e1",
+      "bytes": 8729
+    },
+    "source/DaphileCamillaDSP/backend/pcm_handoff_adapter.py": {
+      "sha256": "549305d62b887ad3dac93fc1e0eaf81fc97aa8cb5041c2a3247cf9c5feecbea6",
+      "bytes": 2289
+    },
+    "source/DaphileCamillaDSP/backend/pcm_handoff_broker.py": {
+      "sha256": "582caaac1c4f3b3291e9395ffff79db84932a50dbda0f09b149ff621039d63b3",
+      "bytes": 4285
+    },
+    "source/DaphileCamillaDSP/backend/pcm_handoff_config.py": {
+      "sha256": "9021707d6835a2577eae68a173287c7c1c94467ffb9c05c0dc21d001cd70c36c",
+      "bytes": 1125
+    },
+    "source/DaphileCamillaDSP/backend/pcm_handoff_lifecycle.py": {
+      "sha256": "6b76431013f796210448b0ecb5a0a79245f868e0f67a71b1c651f9b6b44e0d46",
+      "bytes": 1978
+    },
+    "source/DaphileCamillaDSP/backend/pcm_handoff_runtime.py": {
+      "sha256": "12d9cca35c95a75342d51ccd3127f198891db9bf9a265410f808e340990efc3f",
+      "bytes": 3933
+    },
+    "source/DaphileCamillaDSP/backend/pcm_peer_identity.py": {
+      "sha256": "1a03cf5937e2d66ed27f534cbfc55b9ee4e744bc725bec32aea57cc5bcb7705d",
+      "bytes": 5946
+    },
+    "source/DaphileCamillaDSP/backend/pcm_pipeline.py": {
+      "sha256": "9613dd06b87a49015ff2e7bb69af8229b89182ba2a73bd0a329a8034c50f882e",
+      "bytes": 37796
+    },
+    "source/DaphileCamillaDSP/backend/pcm_selective_route.py": {
+      "sha256": "eae33224ba1ec61eb94f198b2cb512615d07f51aae343b96cd54211d7756d56b",
+      "bytes": 2361
+    },
+    "source/DaphileCamillaDSP/backend/peq/__init__.py": {
+      "sha256": "dc2c3065fc633e7f675f007832a607edfb4fcf0f87d01772a839ea9cc97537cd",
+      "bytes": 23
+    },
+    "source/DaphileCamillaDSP/backend/peq/buffering.py": {
+      "sha256": "601aa29a35f48186218a609d2cd6683d051aa8102d13b624f64451ddcd0707a9",
+      "bytes": 2068
+    },
+    "source/DaphileCamillaDSP/backend/peq/engine.py": {
+      "sha256": "8c662e706e72159a8d6646e6eb7cb3092a88d1033b10ab8884f7041127fdc179",
+      "bytes": 9720
+    },
+    "source/DaphileCamillaDSP/backend/peq/headphones.json": {
+      "sha256": "20211a09a919727f6913dd5092d06678b510aa6f2f6c839ef68b95aae38102c0",
+      "bytes": 10603
+    },
+    "source/DaphileCamillaDSP/backend/peq/model.py": {
+      "sha256": "439e620cf25f1f8159c96440d419683e7a2fe1e80f5c2b42c1a53d76b2ec0f7b",
+      "bytes": 11105
+    },
+    "source/DaphileCamillaDSP/backend/peq/pcm_gate.py": {
+      "sha256": "4b5abbfbfb5b56698e287591576fcfd3ce7e0e2b2d911bac731cf363eacdbf5f",
+      "bytes": 5507
+    },
+    "source/DaphileCamillaDSP/backend/peq/rew.py": {
+      "sha256": "113b75aec3c89c1c4104970b4164dd8e8b74e4970f68c5cdd544a2cbe94eb641",
+      "bytes": 2895
+    },
+    "source/DaphileCamillaDSP/backend/peq/routing.py": {
+      "sha256": "231e28b2fb60849f89f07fb73c30bfb4baf6a293b3a89ed18bbb25f0cf1b95ef",
+      "bytes": 6010
+    },
+    "source/DaphileCamillaDSP/backend/peq/server.py": {
+      "sha256": "776ecd3cd629f4bd6ef49761fa3f45ceedf2bd7f758d45c4eebef1b66668aedf",
+      "bytes": 18139
+    },
+    "source/DaphileCamillaDSP/backend/peq/slots.py": {
+      "sha256": "fe1291054aa2e177a39f8c1dbee7667ecbfe0ae2c9be8921c80e48b6bd7fc2fd",
+      "bytes": 2504
+    },
+    "source/DaphileCamillaDSP/backend/peq/source_format.py": {
+      "sha256": "37a6b7626f54f81bcc7e2b6f554e83f97ba1a9d43d786a474f2f2eaa73a7aa49",
+      "bytes": 1533
+    },
+    "source/DaphileCamillaDSP/backend/peq/stages.py": {
+      "sha256": "4494e26e85d9f946970dbf2f9d8f6c624d48f2179e1677c6532a2347e7f6aacc",
+      "bytes": 2048
+    },
+    "source/DaphileCamillaDSP/backend/peq/store.py": {
+      "sha256": "b6d5dd4eeb20d217aaebbf51c034167d8f84dbdd33f318c58cff62db371b2572",
+      "bytes": 6206
+    },
+    "source/DaphileCamillaDSP/backend/player_router.py": {
+      "sha256": "2ac77de372fc23e2bc18d1f0b467a9ea1f59064ed70484e69a23be97c5e6ffd4",
+      "bytes": 4616
+    },
+    "source/DaphileCamillaDSP/backend/recover.py": {
+      "sha256": "22a43230e41b0b1ff0245d984472e1dcc4f300f170bb7ad3d23d51f8828a8eb8",
+      "bytes": 265
+    },
+    "source/DaphileCamillaDSP/backend/rme_server.py": {
+      "sha256": "7269863b6ca046c407b6e8c17ed141e7b93b0cb981641100c6788bd3d4935a65",
+      "bytes": 12003
+    },
+    "source/DaphileCamillaDSP/backend/slots.py": {
+      "sha256": "fe1291054aa2e177a39f8c1dbee7667ecbfe0ae2c9be8921c80e48b6bd7fc2fd",
+      "bytes": 2504
+    },
+    "source/DaphileCamillaDSP/backend/ui/app.js": {
+      "sha256": "eaeb8d37bd21cb22cd8a86efd155c6c2fed941958027cb56f7ae513f84a9ca93",
+      "bytes": 27715
+    },
+    "source/DaphileCamillaDSP/backend/ui/eq-graph.js": {
+      "sha256": "96a25f548445763b20dd176374dea4f2a4e2666915d7c72f1f0df67f8e8fb726",
+      "bytes": 12865
+    },
+    "source/DaphileCamillaDSP/backend/ui/index.html": {
+      "sha256": "fd8598743f4b803474f1df6a7283cbba05ede1022293b67bc1e6388a33b94a09",
+      "bytes": 7533
+    },
+    "source/DaphileCamillaDSP/backend/ui/style.css": {
+      "sha256": "1b933fe3f9349beecbb48d98c20ba1d237a7a930a7d56fb1fae0387b2247c2c8",
+      "bytes": 19173
+    },
+    "source/DaphileCamillaDSP/backend/worker.py": {
+      "sha256": "d7a56df66023008404959195de34bf73bbe68625f4aa86bdc5db04666f917f8a",
+      "bytes": 7595
+    },
+    "source/DaphileCamillaDSP/install.xml": {
+      "sha256": "4a4b0ab8597e6c34eda4341da819660f37bed6381e6fdd100d86b09537a820da",
+      "bytes": 521
+    },
+    "source/DaphileCamillaDSP/strings.txt": {
+      "sha256": "feb0f2572861d956efad354d5851446320b61d3c49f6ca34ca5d0a622b356d36",
+      "bytes": 302
+    },
+    "tools/verify_snapshot.py": {
+      "sha256": "a08c9fb64c7fd5ce672960196f5669bffc34010fb2934d83e9e61492a7e46178",
+      "bytes": 2907
+    }
+  }
+}

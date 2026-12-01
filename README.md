@@ -45,3 +45,9 @@ La [licenza MIT](LICENSE) copre il codice originale del progetto. Gli adattament
 Nel [catalogo delle firme](FIRME.json) puoi cercare il nome di ogni file, anche all’interno dei pacchetti ZIP. Ogni voce associa quella dicitura all’impronta SHA-256 e a una firma Ed25519. Anche il catalogo è firmato. Le firme accompagnano i pacchetti originali e ne preservano i byte collaudati.
 
 Per verificare una copia scaricata, esegui `python3 tools/firme.py` dalla cartella del progetto con Python 3.9 o successivo e il pacchetto `cryptography`. La prova confronta anche le versioni storiche indicate se eseguita in un clone Git completo. La chiave pubblica di questa edizione è nel catalogo. La chiave privata è generata in memoria al momento della firma.
+
+## Edizione di sviluppo del 1 dicembre 2026
+
+La [snapshot sorgenti del modulo 0.4.82](T630-Audio-Stability/2026-12-01/CamillaDSP_0.4.82/) contiene 49 membri testuali esatti, documentazione italiana, licenze e manifest SHA-256. Include le evidenze fisiche A/B del worker, le sette finestre payload e il soak PCM96 con PEQ, con le riserve ancora aperte del Master Plan. Non è un pacchetto di installazione.
+
+La verifica di questa edizione usa `tools/verify_snapshot.py` nella relativa cartella e il suo `SHA256SUMS`; il catalogo Ed25519 precedente documenta le pubblicazioni storiche.
