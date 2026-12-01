@@ -1,0 +1,137 @@
+{
+  "schema": "daphile-native-uas-vm-public-aggregate-v1",
+  "snapshot_date": "2026-12-01",
+  "final_for_this_delivery": true,
+  "master_plan_scope": "C-TN05 functional USB UAS compatibility gap",
+  "internal_campaign_identifier": "CTN06",
+  "c_tn06_performance_qualified": false,
+  "status": "R2_VM_PASS_INDEPENDENT_OFFLINE_AUDIT_PASS",
+  "physical_devices_qualified": false,
+  "authorized_to_install": false,
+  "firmware": "fw2611300830",
+  "kernel": "6.12.117-rt23-daphile-a07-transition-lab",
+  "module_version": "0.4.82",
+  "attempts": [
+    {
+      "revision": "R1",
+      "status": "CTN06_BLOCKED_NO_REPLAY",
+      "vm_qualification_passed": false,
+      "terminal_exit_code": 1,
+      "elapsed_seconds_observed": 229.11,
+      "stage_reached": "READY",
+      "failure_stage": "FIRST_PASS timeout",
+      "owned_vm_failure_cleanup_confirmed": true,
+      "normal_shutdown_claimed": false,
+      "private_result_sha256": "09013b45ef2658abed55ce3f945ad3b5878ecc64856a8afa079523d5a5f2cd9c",
+      "private_serial_log_sha256": "d5649a44e17c416a80502ee78558f637856b0d1221101fac76f4359e23094bcf",
+      "local_tests_passed": 9,
+      "source_sha256": {
+        "native083_uas_guest_r1.py": "cea3ae52f5e866c9632489c1d2433d606566597f33ac1509cfe4c57479d2416c",
+        "qualify_native083_uas_functional_r1.py": "6a399fc6eab3cc07b7f23a035494b1c4409f2ab5d4ad0fb9260d9c2caeff64af",
+        "test_native083_uas_probe_r1.py": "3c9dd15940f7881002bf6124dc8d86cb71c6233bbe33e85d9bd4ec8501b2b879"
+      }
+    },
+    {
+      "revision": "R2",
+      "status": "NATIVE083_UAS_SYNTHETIC_READ_REENUMERATION_VM_PASS",
+      "vm_qualification_passed": true,
+      "terminal_exit_code": 0,
+      "elapsed_seconds_observed": 176.02,
+      "private_result_sha256": "a6b710b333cea52fc21ff37f35320e9b4678c96acec53b2dc2feceed1bd600e1",
+      "local_tests_passed": 13,
+      "source_sha256": {
+        "native083_uas_guest_r2.py": "2f09bd6026f6c49477ba6078f06885bb5d26929e73c28e3d90ae14cfbb41d933",
+        "qualify_native083_uas_functional_r2.py": "5c00f73d909e01696f32e594bced7d53c13c2935aa426befa76239472aee6256",
+        "test_native083_uas_probe_r2.py": "70222e4025c68f5c0f2026bd730e54b51388a0095db9c5c09d0d31493dd56716"
+      },
+      "qemu_version": {
+        "package": "Debian 1:8.2.2+ds-0ubuntu1.18",
+        "qemu": {
+          "major": 8,
+          "micro": 2,
+          "minor": 2
+        }
+      },
+      "attachment_checks": [
+        {
+          "attached_before_lun": false,
+          "attached_after_lun": true,
+          "lun_before_attach": true
+        },
+        {
+          "attached_before_lun": false,
+          "attached_after_lun": true,
+          "lun_before_attach": true
+        }
+      ],
+      "usb_reenumeration_observed": true,
+      "phases": [
+        {
+          "phase_number": 1,
+          "driver": "uas",
+          "usb_interface_protocol_hex": "62",
+          "readonly_medium": true,
+          "medium_bytes": 58720256,
+          "sequential_bytes": 58720256,
+          "positioned_bytes": 58720256,
+          "positioned_reads": 896,
+          "read_threads": 4,
+          "whole_sha256": "c4c38cf9688f2660024af49008f875ec2bbb22e495f8b3bb68258c73177fd0f9",
+          "reported_hash_mismatches": 0
+        },
+        {
+          "phase_number": 2,
+          "driver": "uas",
+          "usb_interface_protocol_hex": "62",
+          "readonly_medium": true,
+          "medium_bytes": 58720256,
+          "sequential_bytes": 58720256,
+          "positioned_bytes": 58720256,
+          "positioned_reads": 896,
+          "read_threads": 4,
+          "whole_sha256": "c4c38cf9688f2660024af49008f875ec2bbb22e495f8b3bb68258c73177fd0f9",
+          "reported_hash_mismatches": 0
+        }
+      ],
+      "medium_sha256": "c4c38cf9688f2660024af49008f875ec2bbb22e495f8b3bb68258c73177fd0f9",
+      "medium_bytes": 58720256,
+      "total_api_verified_bytes": 234881024,
+      "total_api_verified_mib": 224,
+      "unique_synthetic_content_bytes": 58720256,
+      "normal_shutdown": true,
+      "preserved_inputs": {
+        "original_fixture_unchanged": true,
+        "seed_backing_unchanged": true,
+        "synthetic_medium_unchanged": true,
+        "source_vars_unchanged": true
+      }
+    }
+  ],
+  "independent_audit": {
+    "status": "CTN06_NATIVE083_UAS_R2_INDEPENDENT_OFFLINE_AUDIT_PASS",
+    "private_audit_sha256": "f2909b440f1d3ec5392f03a63b3b3076471986e2bb706c37f124b75a71460038",
+    "checks_passed": 38,
+    "scope": "Pinned terminal receipt and pinned probe-source audit; independent expected-pattern derivation; no new runtime",
+    "expected_pattern_sha256": "c4c38cf9688f2660024af49008f875ec2bbb22e495f8b3bb68258c73177fd0f9",
+    "source_integrity_provenance": "The pinned host script performed post-run hashes before issuing PASS; the independent audit checked those claims in the pinned receipt and did not perform a new remote rehash.",
+    "vpd_identity_check": {
+      "page_bytes": 26,
+      "declared_payload_bytes": 22,
+      "serial_exact": true,
+      "truncation_used": false
+    }
+  },
+  "limits": [
+    "Synthetic QEMU USB UAS medium; no physical USB or DAC qualification",
+    "Raw read integrity; no writes, filesystem, NAS/CIFS or performance qualification",
+    "Unplug happens after reads finish; no surprise-removal or in-flight recovery claim",
+    "API byte counts include repeated reads and may include cache hits; not unique content or a USB wire capture",
+    "Local QMP fixtures use an in-memory peer; real VM evidence is reported separately",
+    "Candidate physical deployment and recovery gates remain open",
+    "Four reader threads do not establish actual UAS queue depth or transport concurrency."
+  ],
+  "privacy": [
+    "No operational tokens, raw logs, guest/device identifiers or local artifact paths are included",
+    "Source scripts retain generic project paths and pinned input hashes; private fixtures/helpers are not included"
+  ]
+}

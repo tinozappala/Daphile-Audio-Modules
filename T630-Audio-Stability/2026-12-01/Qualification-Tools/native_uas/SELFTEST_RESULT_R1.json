@@ -1,0 +1,12 @@
+{
+  "status": "CTN06_LOCAL_HARNESS_SELFTEST_PASS_NOT_VM_QUALIFIED",
+  "tests": 9,
+  "failures": 0,
+  "errors": 0,
+  "source_sha256": {
+    "native083_uas_guest_r1.py": "cea3ae52f5e866c9632489c1d2433d606566597f33ac1509cfe4c57479d2416c",
+    "qualify_native083_uas_functional_r1.py": "6a399fc6eab3cc07b7f23a035494b1c4409f2ab5d4ad0fb9260d9c2caeff64af",
+    "test_native083_uas_probe_r1.py": "3c9dd15940f7881002bf6124dc8d86cb71c6233bbe33e85d9bd4ec8501b2b879"
+  },
+  "scope": "Local I/O integrity oracle and in-memory QMP event/protocol tests. AF_UNIX sockets are unavailable in this local runtime; actual socket transport, VM, hardware, Native runtime and UAS driver have not been exercised."
+}

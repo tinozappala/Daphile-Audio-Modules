@@ -51,3 +51,5 @@ Per verificare una copia scaricata, esegui `python3 tools/firme.py` dalla cartel
 La [snapshot sorgenti del modulo 0.4.82](T630-Audio-Stability/2026-12-01/CamillaDSP_0.4.82/) contiene 49 membri testuali esatti, documentazione italiana, licenze e manifest SHA-256. Include le evidenze fisiche A/B del worker, le sette finestre payload e il soak PCM96 con PEQ, con le riserve ancora aperte del Master Plan. Non è un pacchetto di installazione.
 
 La verifica di questa edizione usa `tools/verify_snapshot.py` nella relativa cartella e il suo `SHA256SUMS`; il catalogo Ed25519 precedente documenta le pubblicazioni storiche.
+
+Gli [strumenti di qualifica del Master Plan](T630-Audio-Stability/2026-12-01/Qualification-Tools/) aggiungono il verificatore offline delle prove di ripristino e la campagna USB UAS Native R2 verificata in VM, con codice, test, risultati e limiti. Le prove fisiche di promozione restano distinte.

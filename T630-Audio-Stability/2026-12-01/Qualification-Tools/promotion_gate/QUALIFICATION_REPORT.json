@@ -1,0 +1,95 @@
+{
+  "authorized_to_install": false,
+  "candidate_qualified": false,
+  "corrections": [
+    "Native trial must use a boot distinct from both initial and return boots.",
+    "Every phase module content digest must agree with its declared release.",
+    "Mechanism rehearsal is explicitly separate from candidate qualification.",
+    "Non-finite exponent, huge integer, deep JSON, timezone overflow and NUL paths produce structured blockers.",
+    "main() index-error output always includes candidate_qualified=false and offline scope; an unevaluated timestamp remains null/not-evaluated."
+  ],
+  "delivery_created_utc": "2026-12-01T04:59:54.337470+00:00",
+  "files": {
+    "README.md": {
+      "sha256": "eb916b0750033f1cc78e5ad404b2f9f08e681b1d6014db7e73e18080f3710117",
+      "size_bytes": 10188
+    },
+    "promotion_gate.py": {
+      "sha256": "06d6d115c9700e8a9ba631011d1f1ed68146fdb6b61e0baafb4dd8001d4b240f",
+      "size_bytes": 18511
+    },
+    "tests/test_promotion_gate.py": {
+      "sha256": "a59865fef86ca92049cb22f57212d380bc1861a275333e958bb2465ef84bda64",
+      "size_bytes": 18890
+    }
+  },
+  "finalized_utc": "2026-12-01T05:05:34.615922+00:00",
+  "independent_review": {
+    "baseline_review": {
+      "exit_code": 0,
+      "observed_elapsed_seconds": 0.201,
+      "reviewed_files": {
+        "README.md": {
+          "sha256": "c18fc5d0c338ce7d6c17751098dde95288629ef8f85af1ad1f634d3fcc8d9fca",
+          "size_bytes": 10090
+        },
+        "promotion_gate.py": {
+          "sha256": "afaa2d3ee6137d878bef1f9ec11d3f7eb990f8313cbec3d8621f3af6b48ec51a",
+          "size_bytes": 18309
+        },
+        "tests/test_promotion_gate.py": {
+          "sha256": "c19a2791143048647015d266f137f156aa03c12100dd85cc1bc5f0ce9fa8e1dd",
+          "size_bytes": 18074
+        }
+      },
+      "scope": "Offline evidence consistency in a trusted, quiescent directory; no hardware/candidate qualification or raw-evidence authentication.",
+      "status": "PASS",
+      "tests_failed": 0,
+      "tests_passed": 58
+    },
+    "delta_review": {
+      "exit_code": 0,
+      "observed_elapsed_seconds": 0.002,
+      "reviewed_files": {
+        "README.md": {
+          "sha256": "eb916b0750033f1cc78e5ad404b2f9f08e681b1d6014db7e73e18080f3710117",
+          "size_bytes": 10188
+        },
+        "promotion_gate.py": {
+          "sha256": "06d6d115c9700e8a9ba631011d1f1ed68146fdb6b61e0baafb4dd8001d4b240f",
+          "size_bytes": 18511
+        },
+        "tests/test_promotion_gate.py": {
+          "sha256": "a59865fef86ca92049cb22f57212d380bc1861a275333e958bb2465ef84bda64",
+          "size_bytes": 18890
+        }
+      },
+      "status": "PASS",
+      "test": "test_main_missing_index_preserves_failure_contract",
+      "tests_failed": 0,
+      "tests_passed": 1
+    },
+    "scope": "Prior full-suite review plus narrowly scoped final error-contract review; no physical or candidate qualification.",
+    "status": "PASS"
+  },
+  "limitations": [
+    "No hardware, backup, preflight or deployment operation was executed.",
+    "No CPU reduction measured or claimed.",
+    "Real admission, complete verified backup bytes and physical return evidence remain required.",
+    "Input hashes establish consistency, not authenticity."
+  ],
+  "real_campaign_evaluated": false,
+  "real_promotion_status": "NOT_READY",
+  "rollback_purpose": "rollback-mechanism-rehearsal",
+  "schema": "daphile-offline-qualification-report-v1",
+  "scope": "synthetic-fixtures-only",
+  "status": "OFFLINE_IMPLEMENTATION_AND_ADVERSARIAL_TESTS_PASS",
+  "tests": {
+    "command": "python3 -B -m unittest discover -s tests -v",
+    "failed": 0,
+    "observed_elapsed_seconds": 0.115,
+    "passed": 59,
+    "platform": "Linux",
+    "python": "3.12.14"
+  }
+}

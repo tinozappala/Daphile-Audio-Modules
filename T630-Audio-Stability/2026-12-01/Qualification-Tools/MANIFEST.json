@@ -1,0 +1,84 @@
+{
+  "schema": "daphile-master-plan-qualification-tools-v1",
+  "snapshot_date": "2026-12-01",
+  "format": "source-and-sanitized-qualification-only",
+  "audio_runtime_changed": false,
+  "authorized_to_install": false,
+  "native_master_plan_scope": "C-TN05 functional USB UAS compatibility gap; CTN06 is only the internal campaign identifier",
+  "excluded": [
+    "Private raw serial/VM logs",
+    "Execution tokens",
+    "Private VM helper sources and disk fixtures",
+    "ISO images and binaries",
+    "Music data",
+    "Operational credentials"
+  ],
+  "license": {
+    "path": "LICENSE",
+    "name": "MIT",
+    "copyright": "2026 Tino Zappala",
+    "existing_repository_blob_sha": "dc790a236df0f7039a49a3d6875de6d4bc1f9a75"
+  },
+  "files": {
+    "LICENSE": {
+      "sha256": "cfc56074eef91b5afbf3ac246386bf001446c19c1d2a5b8f2c81ef6f3b41992e",
+      "bytes": 1069
+    },
+    "README.md": {
+      "sha256": "9871d7c235c87819d78f1c7dc51405005448f8cf847ff31f90b01c23b8d49e9e",
+      "bytes": 9033
+    },
+    "docs/NATIVE083_UAS_VM_AGGREGATE_R1.json": {
+      "sha256": "b5c999e7ef82c269c1273f2155ed723188ef1baf85a0df6c79af30a159dd59ae",
+      "bytes": 5897
+    },
+    "native_uas/SELFTEST_RESULT_R1.json": {
+      "sha256": "5ab5947ef02fdf1d7ceb48baabee641cdf0ac196d26213a294a0a3d3044c309c",
+      "bytes": 690
+    },
+    "native_uas/SELFTEST_RESULT_R2.json": {
+      "sha256": "6bd17f0448a95addce504b81585e87d1e558a6c0d63efe62ba542b9697f4b5a2",
+      "bytes": 755
+    },
+    "native_uas/native083_uas_guest_r1.py": {
+      "sha256": "cea3ae52f5e866c9632489c1d2433d606566597f33ac1509cfe4c57479d2416c",
+      "bytes": 8776
+    },
+    "native_uas/native083_uas_guest_r2.py": {
+      "sha256": "2f09bd6026f6c49477ba6078f06885bb5d26929e73c28e3d90ae14cfbb41d933",
+      "bytes": 13214
+    },
+    "native_uas/qualify_native083_uas_functional_r1.py": {
+      "sha256": "6a399fc6eab3cc07b7f23a035494b1c4409f2ab5d4ad0fb9260d9c2caeff64af",
+      "bytes": 21184
+    },
+    "native_uas/qualify_native083_uas_functional_r2.py": {
+      "sha256": "5c00f73d909e01696f32e594bced7d53c13c2935aa426befa76239472aee6256",
+      "bytes": 23645
+    },
+    "native_uas/test_native083_uas_probe_r1.py": {
+      "sha256": "3c9dd15940f7881002bf6124dc8d86cb71c6233bbe33e85d9bd4ec8501b2b879",
+      "bytes": 8356
+    },
+    "native_uas/test_native083_uas_probe_r2.py": {
+      "sha256": "70222e4025c68f5c0f2026bd730e54b51388a0095db9c5c09d0d31493dd56716",
+      "bytes": 11585
+    },
+    "promotion_gate/QUALIFICATION_REPORT.json": {
+      "sha256": "f178e6c0866561a3ec099a2c43dd726dd515823e44521610a7112459230f505b",
+      "bytes": 3726
+    },
+    "promotion_gate/README.md": {
+      "sha256": "eb916b0750033f1cc78e5ad404b2f9f08e681b1d6014db7e73e18080f3710117",
+      "bytes": 10188
+    },
+    "promotion_gate/promotion_gate.py": {
+      "sha256": "06d6d115c9700e8a9ba631011d1f1ed68146fdb6b61e0baafb4dd8001d4b240f",
+      "bytes": 18511
+    },
+    "promotion_gate/tests/test_promotion_gate.py": {
+      "sha256": "a59865fef86ca92049cb22f57212d380bc1861a275333e958bb2465ef84bda64",
+      "bytes": 18890
+    }
+  }
+}
