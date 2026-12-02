@@ -197,6 +197,9 @@ def select_job(root, config, state, current, at=None):
             return None, "INTERACTIVE_OWNER_ACTIVE"
         if any(state["jobs"].get(x, {}).get("status") != "READY_FOR_REVIEW" for x in descriptor.get("dependencies", [])):
             continue
+        if any(not str(state["jobs"].get(x, {}).get("integration_state", "")).startswith("VERIFIED_")
+               for x in descriptor.get("verified_dependencies", [])):
+            continue
         require(descriptor.get("offline_only") is True, "only offline code work admitted")
         require(30 <= descriptor.get("max_seconds", 0) <= config["max_job_seconds"], "invalid job time budget")
         descriptor["descriptor_sha256"] = sha_bytes(path.read_bytes())
@@ -294,6 +297,19 @@ def inspect_result(workspace, descriptor, frozen, exit_code, usage, thread_id, t
     return result
 
 
+def job_prompt(descriptor):
+    outputs = descriptor.get("expected_outputs", [])
+    require(isinstance(outputs, list) and all(isinstance(x, str) and x for x in outputs),
+            "invalid expected outputs")
+    return ("Job ID: " + descriptor["id"] + "\n" + descriptor["prompt"] +
+            "\nRead AGENTS.md first. Return the required JSON, using this exact job_id."
+            "\nEXACT REQUIRED OUTPUT FILES (case and extension matter; create these exact paths,"
+            " not alternative names, and use the same strings in the artifacts array): " +
+            json.dumps(outputs, ensure_ascii=True) +
+            "\nBefore returning, verify each named deliverable exists. If unable, report blocked;"
+            " do not launch another job or silently rename inputs.")
+
+
 def run_job(root, config, descriptor, current, state):
     jid = descriptor["id"]
     try:
@@ -330,8 +346,7 @@ def run_job(root, config, descriptor, current, state):
                                        cwd=workspace, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
             owner.assign(process)
             state["jobs"][jid].update(status="RUNNING", owned_bootstrap_pid=process.pid)
-            prompt = ("Job ID: " + jid + "\n" + descriptor["prompt"] +
-                      "\nRead AGENTS.md first. Return the required JSON, using this exact job_id.")
+            prompt = job_prompt(descriptor)
             plan = {"argv": command(config, descriptor, workspace), "prompt": prompt}
             process.stdin.write(json.dumps(plan, ensure_ascii=True).encode() + b"\n")
             process.stdin.close()

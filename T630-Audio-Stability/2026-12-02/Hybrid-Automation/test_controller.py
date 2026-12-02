@@ -169,3 +169,24 @@ class ProjectModelPolicy(unittest.TestCase):
         for model, effort in (("gpt-6.2-astra", "high"), ("gpt-6.2-sol", "medium")):
             with self.assertRaises(Exception):
                 controller.command({"codex_executable": "codex", "model": model, "reasoning_effort": effort}, {}, Path("workspace"))
+
+
+class DispatchContractR37(unittest.TestCase):
+    def test_exact_deliverables_are_in_prompt(self):
+        names = ["module_r2.py", "test_module_r2.py", "README_R2.md"]
+        p = controller.job_prompt({"id": "JOB_R2", "prompt": "Bounded task", "expected_outputs": names})
+        self.assertIn(json.dumps(names), p)
+        self.assertIn("verify each named deliverable exists", p)
+
+    def test_verified_dependency_required_when_declared(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "queue").mkdir()
+            desc = {"id":"NEXT_JOB","kind":"development","offline_only":True,"max_seconds":60,
+                    "dependencies":["PRIOR"],"verified_dependencies":["PRIOR"]}
+            controller.atomic(root / "queue/1.json", desc)
+            conf = {"enabled":True,"max_ai_starts_per_24h":12,"max_job_seconds":120}
+            state = {"jobs":{"PRIOR":{"status":"READY_FOR_REVIEW"}},"ai_starts":[],"active_job":None}
+            self.assertEqual(controller.select_job(root,conf,state,{})[1],"NO_NEW_WORK")
+            state["jobs"]["PRIOR"]["integration_state"]="VERIFIED_OFFLINE_CANDIDATE_ONLY"
+            self.assertEqual(controller.select_job(root,conf,state,{})[1],"READY")

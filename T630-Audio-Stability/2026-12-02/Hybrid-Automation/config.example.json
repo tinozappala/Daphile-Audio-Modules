@@ -3,7 +3,7 @@
   "enabled": false,
   "qualification_enabled": false,
   "model": "gpt-6.2-sol",
-  "max_ai_starts_per_24h": 6,
+  "max_ai_starts_per_24h": 12,
   "max_job_seconds": 1200,
   "min_free_bytes": 5368709120,
   "current_path": "C:/AUTHORIZED_PROJECT/CURRENT.json",

@@ -92,3 +92,6 @@ Le dipendenze esterne conservano le proprie licenze.
 
 ### Project Codex model policy
 All new Codex jobs use GPT-6.2 Sol (gpt-6.2-sol), reasoning effort high. The controller enforces the central profile and ignores descriptor effort overrides. A rejected or unavailable model is a blocker, not a reason to fall back. Local polling, checkpoint generation and packaging remain model-free. Historical receipts are unchanged.
+
+## Continuous-work policy
+The controller polls every 5 minutes (one AI job at a time), max 12 rolling starts per 24 h. Exact required output names are passed to each worker. Declared verified_dependencies require a reviewed integration state. Deterministic independent MATTEO work has its own finite queue. No replay or fake work to fill idle time.
