@@ -1,0 +1,23 @@
+{
+  "schema": "daphile-hybrid-public-verification-v1",
+  "at_utc": "2026-12-02T04:59:44.865682+00:00",
+  "python": "3.13.5",
+  "codex_cli": "0.167.0",
+  "tests": {
+    "controller": 11,
+    "continuity": 14,
+    "consolidation": 3
+  },
+  "windows_process_containment": "parent and child termination observed",
+  "scheduled_cli": "Interactive logon; synthetic fixture matched independent oracle",
+  "s4u_cli": "runner pipe timeout; not used for production CLI",
+  "snapshot_15min": "scheduled execution observed",
+  "scope": "automation and offline code workspace; no physical audio qualification",
+  "model_usage_in_qualification": {
+    "input_tokens": 75117,
+    "cached_input_tokens": 48640,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 468,
+    "reasoning_output_tokens": 0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "daphile-hybrid-config-v1",
+  "enabled": false,
+  "qualification_enabled": false,
+  "model": "gpt-6.2-sol",
+  "max_ai_starts_per_24h": 6,
+  "max_job_seconds": 1200,
+  "min_free_bytes": 5368709120,
+  "current_path": "C:/AUTHORIZED_PROJECT/CURRENT.json",
+  "source_prompt": "C:/AUTHORIZED_PROJECT/SOURCE_PROMPT_POST_P1_S04.txt",
+  "shared_runner": "C:/AUTHORIZED_PROJECT/overnight_runner.py",
+  "task_name": "DAPHILE_Hybrid_CLI",
+  "codex_executable": "C:/VERIFIED_CODEX_INSTALLATION/codex.exe",
+  "disable_mcp_servers": [],
+  "input_roots": ["C:/AUTHORIZED_PROJECT/HYBRID/inputs"]
+}
