@@ -1,0 +1,9 @@
+{
+  "model": "gpt-6.2-astra",
+  "reasoning_effort": "high",
+  "at": "2026-12-02T05:42:56.063732+00:00",
+  "scope": "all future Daphile Codex dispatches; local tests only; no model invocation",
+  "tests_exit": 0,
+  "previous_model": "gpt-6.2-sol",
+  "historical_jobs_unchanged": true
+}

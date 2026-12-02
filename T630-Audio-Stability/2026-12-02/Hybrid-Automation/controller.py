@@ -249,9 +249,10 @@ def prepare_workspace(root, config, descriptor, current):
 
 
 def command(config, descriptor, workspace):
+    require(config.get("model") == "gpt-6.2-sol" and config.get("reasoning_effort") == "high", "Daphile Codex model policy")
     argv = [config["codex_executable"], "exec", "--cd", str(workspace), "--sandbox", "workspace-write",
             "--skip-git-repo-check", "--json", "--color", "never", "--model", config["model"],
-            "-c", 'model_reasoning_effort="' + descriptor.get("reasoning_effort", "medium") + '"',
+            "-c", 'model_reasoning_effort="' + config["reasoning_effort"] + '"',
             "-c", 'web_search="disabled"', "-c", 'approval_policy="never"',
             "--output-schema", str(workspace / "RESPONSE_SCHEMA.json"),
             "--output-last-message", str(workspace / "MODEL_RESULT.json")]
@@ -308,7 +309,8 @@ def run_job(root, config, descriptor, current, state):
         return result
     state["active_job"] = jid
     state["jobs"][jid] = {"status": "STARTING", "started_at": now(), "workspace": str(workspace),
-                           "descriptor_sha256": descriptor["descriptor_sha256"], "controller_pid": os.getpid()}
+                           "descriptor_sha256": descriptor["descriptor_sha256"], "controller_pid": os.getpid(),
+                           "model": config["model"], "reasoning_effort": config["reasoning_effort"]}
     state["ai_starts"].append({"at": now(), "job_id": jid})
     atomic(root / "STATE.json", state)
     owner = OwnedWindowsJob()
@@ -383,6 +385,7 @@ def run_job(root, config, descriptor, current, state):
                   "session_id": thread_id, "usage": usage, "automatic_retry": False}
     finally:
         owner.close()
+    result.update(model=config["model"], reasoning_effort=config["reasoning_effort"])
     atomic(workspace / "RUN_RECEIPT.json", result)
     state["jobs"][jid].update(status=result["status"], finished_at=now(), receipt=str(workspace / "RUN_RECEIPT.json"),
                               usage=usage, session_id=thread_id)

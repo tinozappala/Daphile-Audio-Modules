@@ -155,3 +155,17 @@ class ControllerResults(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProjectModelPolicy(unittest.TestCase):
+    def test_central_model_and_effort_override_job(self):
+        config = {"codex_executable": "codex", "model": "gpt-6.2-sol", "reasoning_effort": "high"}
+        for effort in ("low", "medium", "high", "xhigh"):
+            args = controller.command(config, {"reasoning_effort": effort}, Path("workspace"))
+            self.assertEqual(args[args.index("--model") + 1], "gpt-6.2-sol")
+            self.assertIn('model_reasoning_effort="high"', args)
+
+    def test_noncompliant_profile_rejected(self):
+        for model, effort in (("gpt-6.2-astra", "high"), ("gpt-6.2-sol", "medium")):
+            with self.assertRaises(Exception):
+                controller.command({"codex_executable": "codex", "model": model, "reasoning_effort": effort}, {}, Path("workspace"))

@@ -12,5 +12,8 @@
   "task_name": "DAPHILE_Hybrid_CLI",
   "codex_executable": "C:/VERIFIED_CODEX_INSTALLATION/codex.exe",
   "disable_mcp_servers": [],
-  "input_roots": ["C:/AUTHORIZED_PROJECT/HYBRID/inputs"]
+  "input_roots": [
+    "C:/AUTHORIZED_PROJECT/HYBRID/inputs"
+  ],
+  "reasoning_effort": "high"
 }

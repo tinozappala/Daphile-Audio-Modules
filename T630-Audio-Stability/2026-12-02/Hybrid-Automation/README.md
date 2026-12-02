@@ -88,3 +88,7 @@ autenticati non trasferiscono automaticamente le proprie credenziali agli script
 
 Il codice originale segue la licenza MIT del repository Daphile-Audio-Modules.
 Le dipendenze esterne conservano le proprie licenze.
+
+
+### Project Codex model policy
+All new Codex jobs use GPT-6.2 Sol (gpt-6.2-sol), reasoning effort high. The controller enforces the central profile and ignores descriptor effort overrides. A rejected or unavailable model is a blocker, not a reason to fall back. Local polling, checkpoint generation and packaging remain model-free. Historical receipts are unchanged.

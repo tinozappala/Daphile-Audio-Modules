@@ -1,0 +1,12 @@
+{
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "at": "2026-12-02T05:46:28.216464+00:00",
+  "scope": "All future project Codex dispatches. Deterministic local checks; no model invocation.",
+  "tests_exit": 0,
+  "previous_model": "gpt-6.2-astra",
+  "historical_jobs_unchanged": true,
+  "fallback_allowed": false,
+  "test_summary": "Ran 30 tests in 0.939s\r\n\r\nOK (skipped=1)",
+  "argv_verified": true
+}
