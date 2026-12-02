@@ -6,6 +6,7 @@ The authenticated publisher reconciles PUBLISH_RECEIPTS before sending bytes.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import io
 import json
 from pathlib import Path
@@ -72,7 +73,17 @@ def prepare(root):
         latest = root / "continuity/LATEST.json"
         if latest.exists():
             metadata = read_json(latest)
-            prompt = child(root, "continuity/PROMPT_CONTINUITA_DAPHILE_LATEST.txt")
+            # LATEST.json is atomically committed after the immutable snapshot.
+            # Do not publish the mutable latest text: it can change before upload.
+            require(metadata.get("schema") == "daphile.continuity.v1", "continuation schema")
+            slot = dt.datetime.fromisoformat(metadata["slot_utc"])
+            require(slot.tzinfo is not None, "continuation slot timezone")
+            slot = slot.astimezone(dt.timezone.utc)
+            require(slot.minute % 15 == 0 and slot.second == 0 and slot.microsecond == 0,
+                    "continuation slot alignment")
+            rel = "continuity/SNAPSHOT_" + slot.strftime("%Y%m%dT%H%MZ") + "/PROMPT_CONTINUITA_DAPHILE.txt"
+            prompt = child(root, rel)
+            require(safe(metadata["snapshot_path"]) == prompt, "continuation snapshot path")
             raw = prompt.read_bytes()
             require(sha_bytes(raw) == metadata["prompt_sha256"], "continuation manifest mismatch")
             pending["private_continuity"] = {"path": str(prompt), "sha256": sha_bytes(raw), "bytes": len(raw),
@@ -90,4 +101,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True)
     args = parser.parse_args()
-    print(json.dumps(prepare(Path(args.root)), ensure_ascii=True))
+    root = safe(Path(args.root))
+    try:
+        # The checkpoint writer uses this same lock before replacing LATEST.json.
+        # A concurrent checkpoint is a deferral, not an error or publication.
+        with locked(root / "checkpoint.lock") as own:
+            result = prepare(root) if own else {"status": "CHECKPOINT_BUSY", "model_invoked": False}
+        atomic(root / "CONSOLIDATION_STATUS.json", {"at": now(), "exit_code": 0, **result})
+        print(json.dumps(result, ensure_ascii=True))
+    except Exception as exc:
+        error = {"at": now(), "status": "ERROR", "exit_code": 1,
+                 "error": type(exc).__name__ + ": " + str(exc), "model_invoked": False}
+        atomic(root / "CONSOLIDATION_LAST_ERROR.json", error)
+        atomic(root / "CONSOLIDATION_STATUS.json", error)
+        raise
