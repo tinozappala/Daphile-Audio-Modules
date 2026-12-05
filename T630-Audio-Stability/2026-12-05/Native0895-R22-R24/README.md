@@ -9,3 +9,7 @@ Il boot UEFI è stato verificato in QEMU/KVM. La pagina informativa del guest ha
 La prima prova consultava la radice HTTP e non riconosceva il reindirizzamento. L'osservatore corretto verifica direttamente la pagina informativa e la versione del guest. La ISO originale è rimasta invariata.
 
 I sorgenti completi, le ricevute operative e la policy specifica dell'host sono conservati negli archivi privati del progetto. La pubblicazione dei sorgenti nel repository pubblico rimane sospesa dopo la revisione automatica.
+
+## Collaudo fisico
+
+Native0895 è stato installato e avviato sul t630. Il collaudo ha completato 60 finestre con brani reali, coprendo PCM 44,1–352,8 kHz e DSD64/128/256. La prova HDO temporanea ha completato A/B/A con ripristino verificato. Il motore ha segnalato incrementi del contatore di clipping in sei finestre ON. I dati e le condizioni di confronto sono conservati nel rapporto privato del progetto.
