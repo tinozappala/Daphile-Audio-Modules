@@ -76,3 +76,8 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 - Durante un brano reale a 44,1 kHz il PCM del DAC è rimasto in MMAP_INTERLEAVED stereo S32_LE. Il binario stock corrispondente contiene sia mmap begin/commit sia writei. Questo orienta T02, ma non misura contatori XRUN, latenza o payload al DAC.
 - A07 su fixture: revoca prima della mutazione nel riordino fra duplicati e un solo callback con la stessa scadenza. 36 asserzioni del candidato e 14 sullo stock. Nessuna promozione nativa.
 - Il backport ristretto LMS #1280, per registrare l’ultima traccia, passa 23 asserzioni offline nel laboratorio. È un candidato separato da A07 e dall’aggiornamento ALSA userspace. Nessun pacchetto aggiornato sul t630.
+
+## Decimo ciclo — LMS #1280 su copia isolata
+
+- Confronto A/B/A su MATTEO con LMS 9.0.3 e Squeezelite originali della .0895. Tutti i bracci hanno riprodotto naturalmente due brani sintetici fino all’ultimo. Dopo un arresto pulito e un riavvio reale dei processi, gli indici persistiti e ripristinati sono stati 0, 1, 0. Solo il backport seleziona l’ultima traccia e l’ordine della coda resta identico.
+- Qualificata la selezione del brano in laboratorio, non l’autoplay, la posizione temporale o il riavvio tramite OpenRC. Nessuna modifica al t630 o ai gate A07 e T02. Prossimo gate su clone avviato con arresto e riavvio del servizio OpenRC.
