@@ -69,3 +69,10 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 - **A07.** Candidato offline per neutralizzare un timer LMS scaduto o consegnato due volte. 42 assert sul candidato e 42 sui controlli. Patch e rollback verificati su due alberi. Il riordino fra occorrenze duplicate a generazione invariata resta aperto. Nessuna installazione sul dispositivo.
 - **T02.** Tre processi con backend ALSA null hanno contabilizzato 974.610 frame stereo ciascuno, con 13 verifiche di fixture. Il clock ha restituito timestamp coincidenti per una parte delle chiamate. Il test non misura tempi o prestazioni del DAC, non produce un p99 e non qualifica il costo dell’osservatore.
 - Sul t630 l’eseguibile Squeezelite in uso coincide con il binario stock atteso. Resta da dimostrare la catena dal sorgente alla build vendor. Nessuna modifica dell’immagine o promozione di gate R22.
+
+## Nono ciclo — hardware, riproduzione e componenti non kernel
+
+- Tre A/B/A fisici in STOP hanno rimosso la funzione analogica Realtek da ALSA senza cambiare la topologia protetta del DAC e del loopback. Il dispositivo è rimasto in D0. Driver ripristinato, nessuna evidenza di minor consumo o differenza sonora. DAC e backup risultano già su controller USB distinti.
+- Durante un brano reale a 44,1 kHz il PCM del DAC è rimasto in MMAP_INTERLEAVED stereo S32_LE. Il binario stock corrispondente contiene sia mmap begin/commit sia writei. Questo orienta T02, ma non misura contatori XRUN, latenza o payload al DAC.
+- A07 su fixture: revoca prima della mutazione nel riordino fra duplicati e un solo callback con la stessa scadenza. 36 asserzioni del candidato e 14 sullo stock. Nessuna promozione nativa.
+- Il backport ristretto LMS #1280, per registrare l’ultima traccia, passa 23 asserzioni offline nel laboratorio. È un candidato separato da A07 e dall’aggiornamento ALSA userspace. Nessun pacchetto aggiornato sul t630.
