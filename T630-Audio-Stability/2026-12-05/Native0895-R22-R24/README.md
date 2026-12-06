@@ -58,3 +58,14 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 - Nel controllo iniziale il gestore di rete non completava la selezione dell’interfaccia. Riproducendo il gateway statico atteso dentro la rete isolata della VM, il gestore è passato a started e LMS ha risposto su HTTP senza cambi alla configurazione del guest.
 - La configurazione di Lighttpd ha superato il test e il suo avvio OpenRC esplicito ha restituito la pagina informativa della versione .0895. Un successivo avvio UEFI da una copia differenziale nuova ha confermato entrambe le risposte automaticamente, dopo aver registrato Lighttpd nel runlevel default della sola copia COW.
 - L’immagine archiviata e il t630 sono rimasti invariati. Non sono stati verificati riproduzione, NAS, ritorno headless o avvio fisico. Nessun aggiornamento è stato distribuito.
+
+## Settimo ciclo — collaudo di recupero sul t630
+
+- La variante R12 con identificatori distinti ha avviato Daphile dal supporto USB senza console. BOOT e DATA erano sulla USB, con SSD originale e supporto di backup visibili in sola lettura. Daphile Web e LMS hanno risposto.
+- Il ritorno all’SSD e il ripristino dell’ordine UEFI originale dopo aver scollegato il supporto sono stati verificati. La prova non attesta un ripristino bit per bit dell’archivio canonico né la posizione di ascolto.
+
+## Ottavo ciclo — avanzamento A07 e T02
+
+- **A07.** Candidato offline per neutralizzare un timer LMS scaduto o consegnato due volte. 42 assert sul candidato e 42 sui controlli. Patch e rollback verificati su due alberi. Il riordino fra occorrenze duplicate a generazione invariata resta aperto. Nessuna installazione sul dispositivo.
+- **T02.** Tre processi con backend ALSA null hanno contabilizzato 974.610 frame stereo ciascuno, con 13 verifiche di fixture. Il clock ha restituito timestamp coincidenti per una parte delle chiamate. Il test non misura tempi o prestazioni del DAC, non produce un p99 e non qualifica il costo dell’osservatore.
+- Sul t630 l’eseguibile Squeezelite in uso coincide con il binario stock atteso. Resta da dimostrare la catena dal sorgente alla build vendor. Nessuna modifica dell’immagine o promozione di gate R22.
