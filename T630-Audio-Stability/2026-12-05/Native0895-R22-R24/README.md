@@ -87,3 +87,8 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 - A/B/A su clone .0895 con UEFI/KVM, PID 1 OpenRC e LMS 9.0.3. Dopo `rc-service mediaserver restart` gli indici osservati sono stati 0, 1, 0. Solo il candidato #1280 ha conservato l’ultimo brano. M3U e ordine dei due brani identici.
 - Nei tre bracci il gancio di arresto ha scritto su DATA lo snapshot con indice 1. Il successivo riavvio separato di `ramcache-control` ha ripristinato l’indice 1 nei tre bracci, senza un secondo riavvio di LMS. Il riavvio del solo LMS non ha invocato questo recupero.
 - Nessun intervento sul t630. Non qualificati il riavvio a freddo, la ripresa al secondo esatto, lo streaming dalla cache RAM ON e la qualità sonora.
+
+## Dodicesimo ciclo — spegnimento ordinato e avvio a freddo del clone
+
+- A/B/A su .0895 in UEFI/KVM isolato. Tre spegnimenti nativi e nuovi avvii. L’indice in `server.prefs` prima dei nuovi servizi era 0, 1, 0. Il recupero automatico del servizio RAM ha riportato 1, 1, 1, conservando la stessa coda in STOP. Nessun riavvio di servizio o mutazione di coda nella seconda fase.
+- Gli snapshot persistenti sono stati verificati con un riscontro indipendente in sola lettura. Il vantaggio già qualificato di #1280 riguarda il riavvio del solo LMS. Nessun cambiamento sul t630. Non si qualifica la perdita improvvisa di alimentazione.
