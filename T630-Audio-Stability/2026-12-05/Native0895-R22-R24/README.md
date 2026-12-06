@@ -25,3 +25,11 @@ Native0895 è stato installato e avviato sul t630. Il collaudo ha completato 60 
 | FIR | Convoluzione stereo verificata in laboratorio a 44,1, 48, 96 e 192 kHz e sul t630 in modalità file a 44,1 kHz. | La prova file non qualifica i margini real-time o il rollback della catena audio nativa. |
 
 Le misure digitali permettono di scartare alcune cause di alterazione dei campioni nel perimetro provato. Non dimostrano un miglioramento udibile. I sorgenti, le configurazioni e le ricevute operative restano nei depositi privati di progetto.
+
+## Secondo ciclo — recupero, integrità DSD e baseline hardware
+
+- Su tre DSF reali (DSD64/128/256) due implementazioni di lettura sul t630 coincidono su 65.536 bit per canale per file. Il comparatore DoP/DSD ha inoltre superato 120 combinazioni sintetiche e una prova d'integrazione con l'estrattore USBMON. Nessun nuovo stream DSD è stato catturato all'uscita USB.
+- Due diagnosi della copia di recupero in VM isolata osservano esecuzione oltre la prima schermata UEFI e traffico ARP. Non confermano il servizio HTTP o il recupero sul t630 fisico.
+- Nelle tre finestre a riposo i due controller audio onboard restano attivi e non incrementano i rispettivi contatori IRQ. La prova non misura consumi, rumore analogico o effetti di una disattivazione.
+
+Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invariati.
