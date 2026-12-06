@@ -46,3 +46,9 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 - Il candidato CamillaDSP 0.4.89 R120 è stato ricostruito deterministicamente su due host. Ventuno casi parser, cinque regressioni profilo e il flusso GUI → API → motore a 44,1 kHz sono passati in laboratorio. Il candidato non è stato installato e la fixture repository non cambia le approvazioni.
 - Sul t630 sono stati osservati dieci endpoint di porte radice logiche. I tre root hub non dichiarano commutazione di potenza. La corrispondenza tra prese fisiche e coppie HS/SS resta incompleta. Nessun dispositivo è stato spento e nessun effetto sonoro è stato inferito.
 - Una diagnosi offline della copia esatta ha attribuito le precondizioni di boot installato nell’initrd. Il prossimo tentativo COW misurerà specificamente il mount e il passaggio a userspace. Il risultato di recupero headless fisico resta aperto.
+
+## Quinto ciclo — prova di ripristino nel clone UEFI
+
+- Su MATTEO il clone avviato da USB virtuale ha montato BOOT e DATA in ext4 con gli UUID dell’archivio. I marcatori nella copia differenziale mostrano gli stessi mount prima e dopo `switch_root`, oltre alla radice SquashFS con overlay. Il backing originale era in sola lettura.
+- OpenRC ha raggiunto il runlevel default con i servizi Daphile di base avviati. Un secondo avvio ha confermato una risposta SSH all’interno della VM isolata. La pagina informativa e LMS non risultavano in ascolto nelle finestre del collaudo.
+- Questa è evidenza di recupero **in VM**. Non certifica la selezione del supporto, il ritorno o il ripristino dello stato utente sul t630 fisico.
