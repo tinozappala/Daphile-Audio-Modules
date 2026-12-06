@@ -39,3 +39,10 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 - La rilettura della chiavetta di recupero ha rilevato differenze rispetto all’archivio verificato. Il supporto non è stato usato per avviare il t630. Su una copia virtuale separata è stato ricostruito e riletto l’intero intervallo sorgente, con SHA-256 uguale all’archivio.
 - In VM KVM la copia esatta ha superato la consegna UEFI e ha prodotto traffico dal guest. Anche provando un inoltro isolato verso l’indirizzo appreso dal guest, la pagina informativa non ha risposto. La diagnosi seriale separata ha identificato il kernel Native0895. Il restore fisico non è qualificato.
 - La catena con gate PCM e ALSA virtuale ha conservato 786.432 valori PCM su 12 casi con quattro frequenze e tre formati d’ingresso. Sul t630 ha conservato anche 65.536 valori PCM di un riferimento reale archiviato. La prova non ha pilotato il DAC né misurato la commutazione ON/OFF o l’udibilità.
+
+## Quarto ciclo — supporto fisico, import REW e porte USB
+
+- Il supporto di recupero è stato rigenerato dall’immagine verificata. Dopo aver corretto la modifica introdotta nel volume EFI al primo reinserimento e applicato la sola lettura al supporto su WIN, un reinserimento distinto ha conservato tutti i 32.017.047.552 byte dell’immagine. Non è stato eseguito un avvio fisico del t630.
+- Il candidato CamillaDSP 0.4.89 R120 è stato ricostruito deterministicamente su due host. Ventuno casi parser, cinque regressioni profilo e il flusso GUI → API → motore a 44,1 kHz sono passati in laboratorio. Il candidato non è stato installato e la fixture repository non cambia le approvazioni.
+- Sul t630 sono stati osservati dieci endpoint di porte radice logiche. I tre root hub non dichiarano commutazione di potenza. La corrispondenza tra prese fisiche e coppie HS/SS resta incompleta. Nessun dispositivo è stato spento e nessun effetto sonoro è stato inferito.
+- Una diagnosi offline della copia esatta ha attribuito le precondizioni di boot installato nell’initrd. Il prossimo tentativo COW misurerà specificamente il mount e il passaggio a userspace. Il risultato di recupero headless fisico resta aperto.
