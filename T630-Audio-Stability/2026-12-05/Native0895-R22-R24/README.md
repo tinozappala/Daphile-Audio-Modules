@@ -33,3 +33,9 @@ Le misure digitali permettono di scartare alcune cause di alterazione dei campio
 - Nelle tre finestre a riposo i due controller audio onboard restano attivi e non incrementano i rispettivi contatori IRQ. La prova non misura consumi, rumore analogico o effetti di una disattivazione.
 
 Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invariati.
+
+## Terzo ciclo — recupero e CamillaDSP Flat tramite ALSA virtuale
+
+- La rilettura della chiavetta di recupero ha rilevato differenze rispetto all’archivio verificato. Il supporto non è stato usato per avviare il t630. Su una copia virtuale separata è stato ricostruito e riletto l’intero intervallo sorgente, con SHA-256 uguale all’archivio.
+- In VM KVM la copia esatta ha superato la consegna UEFI e ha prodotto traffico dal guest. Anche provando un inoltro isolato verso l’indirizzo appreso dal guest, la pagina informativa non ha risposto. La diagnosi seriale separata ha identificato il kernel Native0895. Il restore fisico non è qualificato.
+- La catena con gate PCM e ALSA virtuale ha conservato 786.432 valori PCM su 12 casi con quattro frequenze e tre formati d’ingresso. Sul t630 ha conservato anche 65.536 valori PCM di un riferimento reale archiviato. La prova non ha pilotato il DAC né misurato la commutazione ON/OFF o l’udibilità.
