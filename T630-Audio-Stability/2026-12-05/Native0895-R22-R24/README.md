@@ -81,3 +81,9 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 
 - Confronto A/B/A su MATTEO con LMS 9.0.3 e Squeezelite originali della .0895. Tutti i bracci hanno riprodotto naturalmente due brani sintetici fino all’ultimo. Dopo un arresto pulito e un riavvio reale dei processi, gli indici persistiti e ripristinati sono stati 0, 1, 0. Solo il backport seleziona l’ultima traccia e l’ordine della coda resta identico.
 - Qualificata la selezione del brano in laboratorio, non l’autoplay, la posizione temporale o il riavvio tramite OpenRC. Nessuna modifica al t630 o ai gate A07 e T02. Prossimo gate su clone avviato con arresto e riavvio del servizio OpenRC.
+
+## Undicesimo ciclo — riavvio nativo OpenRC di LMS e recupero RAM
+
+- A/B/A su clone .0895 con UEFI/KVM, PID 1 OpenRC e LMS 9.0.3. Dopo `rc-service mediaserver restart` gli indici osservati sono stati 0, 1, 0. Solo il candidato #1280 ha conservato l’ultimo brano. M3U e ordine dei due brani identici.
+- Nei tre bracci il gancio di arresto ha scritto su DATA lo snapshot con indice 1. Il successivo riavvio separato di `ramcache-control` ha ripristinato l’indice 1 nei tre bracci, senza un secondo riavvio di LMS. Il riavvio del solo LMS non ha invocato questo recupero.
+- Nessun intervento sul t630. Non qualificati il riavvio a freddo, la ripresa al secondo esatto, lo streaming dalla cache RAM ON e la qualità sonora.
