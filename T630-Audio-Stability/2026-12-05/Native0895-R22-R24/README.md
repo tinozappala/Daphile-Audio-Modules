@@ -52,3 +52,9 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 - Su MATTEO il clone avviato da USB virtuale ha montato BOOT e DATA in ext4 con gli UUID dell’archivio. I marcatori nella copia differenziale mostrano gli stessi mount prima e dopo `switch_root`, oltre alla radice SquashFS con overlay. Il backing originale era in sola lettura.
 - OpenRC ha raggiunto il runlevel default con i servizi Daphile di base avviati. Un secondo avvio ha confermato una risposta SSH all’interno della VM isolata. La pagina informativa e LMS non risultavano in ascolto nelle finestre del collaudo.
 - Questa è evidenza di recupero **in VM**. Non certifica la selezione del supporto, il ritorno o il ripristino dello stato utente sul t630 fisico.
+
+## Sesto ciclo — avvio automatico di Web e LMS nel clone
+
+- Nel controllo iniziale il gestore di rete non completava la selezione dell’interfaccia. Riproducendo il gateway statico atteso dentro la rete isolata della VM, il gestore è passato a started e LMS ha risposto su HTTP senza cambi alla configurazione del guest.
+- La configurazione di Lighttpd ha superato il test e il suo avvio OpenRC esplicito ha restituito la pagina informativa della versione .0895. Un successivo avvio UEFI da una copia differenziale nuova ha confermato entrambe le risposte automaticamente, dopo aver registrato Lighttpd nel runlevel default della sola copia COW.
+- L’immagine archiviata e il t630 sono rimasti invariati. Non sono stati verificati riproduzione, NAS, ritorno headless o avvio fisico. Nessun aggiornamento è stato distribuito.
