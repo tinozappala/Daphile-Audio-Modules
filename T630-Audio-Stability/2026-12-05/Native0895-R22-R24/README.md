@@ -103,3 +103,9 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 - A/B/A su snd-aloop nativo della .0895 in KVM isolato. Cattura indipendente arecord e rilettura a VM spenta. 974.610 frame bit-exact per braccio, zero byte diversi. Il writer MMAP conserva periodo 441 e buffer 1.764 frame. T02 nativo e R22 non promossi.
 - Sostituzione della copia per canale con una copia per blocco stereo. CPU mediana della sola routine di copia -81,65% in quattro serie appaiate. La misura del writer intero non basta per dedurre un guadagno end-to-end o sonoro.
 - Payload privato Native0895-LMS1280-R1 pronto per integrazione, con rollback byte-exact e rifiuto di un preimage diverso. È una sostituzione di un solo modulo, non un'immagine intera o un'installazione sul t630.
+
+## Quindicesimo ciclo — immagine candidata Native0895-LMS1280-R1
+
+- ISO candidata ricomposta e avviata senza sonda in UEFI su MATTEO. Daphile Web ha restituito la .0895 attesa e LMS ha risposto come 9.0.3. Verifica post-pack su 32.263 percorsi, unico file modificato `Playlist.pm`.
+- Il disco candidato parte con initrd originale e risponde come LMS 9.0.3. Su un overlay di prova separato il modulo è stato letto dal rootfs immutabile, senza iniezione. Dopo il riavvio OpenRC LMS ha conservato l’ultimo brano e l’ordine della coda.
+- Immagini preservate su MATTEO. Nessuna installazione o modifica sul t630. Non qualificati installazione fisica, T02 nativo o R22.
