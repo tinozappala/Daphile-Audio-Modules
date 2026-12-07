@@ -97,3 +97,9 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 
 - Riscontro in sola lettura sul t630 in pausa. Squeezelite stock, PCM RME MMAP_INTERLEAVED stereo S32_LE a 44,1 kHz, periodo 441 frame e buffer 1.764 frame. Nessun comando di riproduzione, tuning o acquisizione USB attivati.
 - Riferimento MMAP di laboratorio su MATTEO. 15 casi limite e tre processi isolati con libasound 1.2.13 esatta della .0895. Ciascuno contabilizza 974.610 frame, 3.868 commit e 552 ritorni a inizio ring. Nessun percentile al DAC e nessuna promozione dei gate A07, T02 nativo o R22.
+
+## Quattordicesimo ciclo — loopback temporizzato e candidato LMS
+
+- A/B/A su snd-aloop nativo della .0895 in KVM isolato. Cattura indipendente arecord e rilettura a VM spenta. 974.610 frame bit-exact per braccio, zero byte diversi. Il writer MMAP conserva periodo 441 e buffer 1.764 frame. T02 nativo e R22 non promossi.
+- Sostituzione della copia per canale con una copia per blocco stereo. CPU mediana della sola routine di copia -81,65% in quattro serie appaiate. La misura del writer intero non basta per dedurre un guadagno end-to-end o sonoro.
+- Payload privato Native0895-LMS1280-R1 pronto per integrazione, con rollback byte-exact e rifiuto di un preimage diverso. È una sostituzione di un solo modulo, non un'immagine intera o un'installazione sul t630.
