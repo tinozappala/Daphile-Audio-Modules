@@ -1,0 +1,174 @@
+diff --git a/src/alsa_backend/device.rs b/src/alsa_backend/device.rs
+index 98186cd..b8d4754 100644
+--- a/src/alsa_backend/device.rs
++++ b/src/alsa_backend/device.rs
+@@ -38,7 +38,7 @@ use std::fmt::Debug;
+ use std::sync::LazyLock;
+ use std::sync::{Arc, Barrier};
+ use std::thread;
+-use std::time::Instant;
++use std::time::{Duration, Instant};
+ 
+ use crate::CommandMessage;
+ use crate::ProcessingState;
+@@ -482,6 +482,66 @@ fn open_pcm(
+     Ok((pcmdev, chosen_format))
+ }
+ 
++fn write_terminal_silence(
++    io: &alsa::pcm::IO<u8>,
++    mut silence: &[u8],
++    bytes_per_frame: usize,
++    deadline: Instant,
++) -> Res<()> {
++    while !silence.is_empty() {
++        if SHUTDOWN_REQUESTED.load(std::sync::atomic::Ordering::Relaxed) {
++            return Ok(());
++        }
++        if Instant::now() >= deadline {
++            return Err("ALSA terminal write timed out".into());
++        }
++        match io.writei(silence) {
++            Ok(0) => thread::sleep(Duration::from_millis(1)),
++            Ok(written) => silence = &silence[written * bytes_per_frame..],
++            Err(err) => match Errno::from_raw(err.errno()) {
++                Errno::EAGAIN => thread::sleep(Duration::from_millis(1)),
++                Errno::EINTR => continue,
++                _ => return Err(err.into()),
++            },
++        }
++    }
++    Ok(())
++}
++
++// A nonblocking PCM can enter DRAINING and return EAGAIN before the final
++// period has reached the device. Keep it open until the drain completes.
++fn finish_playback(pcm: &PCM, buffer_frames: Frames, samplerate: usize) -> Res<()> {
++    let buffer_time = Duration::from_secs_f64(buffer_frames as f64 / samplerate as f64);
++    let deadline = Instant::now() + buffer_time + Duration::from_millis(250);
++    loop {
++        if SHUTDOWN_REQUESTED.load(std::sync::atomic::Ordering::Relaxed) {
++            return Ok(());
++        }
++        match pcm.drain() {
++            Ok(()) => return Ok(()),
++            Err(err) if Errno::from_raw(err.errno()) == Errno::EAGAIN => break,
++            Err(err)
++                if Errno::from_raw(err.errno()) == Errno::EINTR && Instant::now() < deadline =>
++            {
++                continue;
++            }
++            Err(err) => return Err(err.into()),
++        }
++    }
++    loop {
++        if SHUTDOWN_REQUESTED.load(std::sync::atomic::Ordering::Relaxed) {
++            return Ok(());
++        }
++        match pcm.state_raw() {
++            s if s == alsa_sys::SND_PCM_STATE_SETUP as i32 => return Ok(()),
++            s if s == alsa_sys::SND_PCM_STATE_DRAINING as i32 && Instant::now() < deadline => {
++                thread::sleep(Duration::from_millis(2));
++            }
++            state => return Err(format!("ALSA drain did not complete (state {state:?})").into()),
++        }
++    }
++}
++
+ fn playback_loop_bytes(
+     channels: PlaybackChannels,
+     pcmdevice: &alsa::PCM,
+@@ -513,6 +573,26 @@ fn playback_loop_bytes(
+         vec![0u8; buf_manager.data().buffersize() as usize * params.bytes_per_frame];
+     let pcminfo = pcmdevice.info().unwrap();
+     let card = pcminfo.get_card();
++    // This USB endpoint can retire its final transfer a few frames before
++    // ALSA reports SETUP. Protect valid PCM at natural EOS only.
++    let terminal_period = if params.channels == 2
++        && params.bytes_per_frame == 8
++        && matches!(
++            pcmdevice.hw_params_current().and_then(|p| p.get_format()),
++            Ok(Format::S32LE)
++        )
++        && std::fs::read_to_string(format!("/proc/asound/card{card}/usbid"))
++            .is_ok_and(|id| id.trim().eq_ignore_ascii_case("2a39:3fd3"))
++    {
++        pcmdevice
++            .hw_params_current()
++            .and_then(|p| p.get_period_size())
++            .unwrap_or_default()
++            .clamp(0, buf_manager.data().buffersize()) as usize
++    } else {
++        0
++    };
++    let mut last_padding_frames = None;
+     let device = pcminfo.get_device();
+     let subdevice = pcminfo.get_subdevice();
+     let mut element_uac2_gadget: Option<Elem> = None;
+@@ -615,6 +695,7 @@ fn playback_loop_bytes(
+                 conversion_result =
+                     chunk_to_buffer_rawbytes(chunk, &mut buffer, &params.sample_format);
+ 
++                buffer[conversion_result.0..].fill(0);
+                 let playback_res = play_buffer(
+                     &buffer,
+                     pcmdevice,
+@@ -624,6 +705,12 @@ fn playback_loop_bytes(
+                     (params.chunksize * waiting_chunks_in_channel) as Frames,
+                     buf_manager,
+                 );
++                last_padding_frames = match playback_res {
++                    Ok(PlaybackResult::Normal | PlaybackResult::Restarted) => {
++                        Some((buffer.len() - conversion_result.0) / params.bytes_per_frame)
++                    }
++                    _ => None,
++                };
+                 pcm_paused = false;
+                 if let Ok(PlaybackResult::Restarted) = playback_res {
+                     on_playback_restart(&mut backlog_trimmer, &mut rate_reporter);
+@@ -738,16 +825,35 @@ fn playback_loop_bytes(
+                 }
+             }
+             Ok(AudioMessage::EndOfStream) => {
+-                channels
+-                    .status
+-                    .send(StatusMessage::PlaybackDone)
+-                    .unwrap_or(());
+-                // Only drain if the device isn't paused
+-                if !pcm_paused {
+-                    let drain_res = pcmdevice.drain();
+-                    // Draining isn't strictly needed, ignore any error and don't retry
+-                    trace!("pcm_drain result {drain_res:?}");
+-                }
++                let result = if pcm_paused {
++                    Ok(())
++                } else {
++                    let frames =
++                        last_padding_frames.map_or(0, |n| terminal_period.saturating_sub(n));
++                    let deadline = Instant::now()
++                        + Duration::from_secs_f64(
++                            buf_manager.data().buffersize() as f64 / params.samplerate as f64,
++                        )
++                        + Duration::from_millis(250);
++                    write_terminal_silence(
++                        &io,
++                        &zero_stall_buf[..frames * params.bytes_per_frame],
++                        params.bytes_per_frame,
++                        deadline,
++                    )
++                    .and_then(|()| {
++                        finish_playback(
++                            pcmdevice,
++                            buf_manager.data().buffersize(),
++                            params.samplerate,
++                        )
++                    })
++                };
++                let message = match result {
++                    Ok(()) => StatusMessage::PlaybackDone,
++                    Err(err) => StatusMessage::PlaybackError(err.to_string()),
++                };
++                channels.status.send(message).unwrap_or(());
+                 break;
+             }
+             Err(err) => {

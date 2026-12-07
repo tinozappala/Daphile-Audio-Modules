@@ -1,0 +1,170 @@
+{
+  "T2_cpus": [
+    2,
+    3
+  ],
+  "c33_p99_us": [
+    109,
+    110,
+    109
+  ],
+  "c34_c2": [
+    {
+      "arm": "A0",
+      "p99_per_role": {
+        "AlsaPlayback": 12,
+        "FileCapture": 14,
+        "feeder": 109,
+        "processing": 7
+      },
+      "p99_us": 43,
+      "trace_loss": 0,
+      "xruns": 0
+    },
+    {
+      "arm": "B1",
+      "p99_per_role": {
+        "AlsaPlayback": 8,
+        "FileCapture": 12,
+        "feeder": 107,
+        "processing": 16
+      },
+      "p99_us": 24,
+      "trace_loss": 0,
+      "xruns": 0
+    },
+    {
+      "arm": "A1",
+      "p99_per_role": {
+        "AlsaPlayback": 17,
+        "FileCapture": 13,
+        "feeder": 107,
+        "processing": 10
+      },
+      "p99_us": 32,
+      "trace_loss": 0,
+      "xruns": 0
+    },
+    {
+      "arm": "B2",
+      "p99_per_role": {
+        "AlsaPlayback": 13,
+        "FileCapture": 13,
+        "feeder": 110,
+        "processing": 8
+      },
+      "p99_us": 108,
+      "trace_loss": 0,
+      "xruns": 0
+    },
+    {
+      "arm": "A2",
+      "p99_per_role": {
+        "AlsaPlayback": 11,
+        "FileCapture": 12,
+        "feeder": 110,
+        "processing": 22
+      },
+      "p99_us": 37,
+      "trace_loss": 0,
+      "xruns": 0
+    }
+  ],
+  "c34_feeder": [
+    {
+      "arm": "A0",
+      "p99_per_role": {
+        "AlsaPlayback": 7,
+        "FileCapture": 16,
+        "feeder": 110,
+        "processing": 7
+      },
+      "p99_us": 109,
+      "trace_loss": 0,
+      "xruns": 0
+    },
+    {
+      "arm": "B1",
+      "p99_per_role": {
+        "AlsaPlayback": 7,
+        "FileCapture": 19,
+        "feeder": 110,
+        "processing": 11
+      },
+      "p99_us": 109,
+      "trace_loss": 0,
+      "xruns": 0
+    },
+    {
+      "arm": "A1",
+      "p99_per_role": {
+        "AlsaPlayback": 11,
+        "FileCapture": 17,
+        "feeder": 112,
+        "processing": 6
+      },
+      "p99_us": 110,
+      "trace_loss": 0,
+      "xruns": 0
+    },
+    {
+      "arm": "B2",
+      "p99_per_role": {
+        "AlsaPlayback": 6,
+        "FileCapture": 20,
+        "feeder": 115,
+        "processing": 7
+      },
+      "p99_us": 109,
+      "trace_loss": 0,
+      "xruns": 0
+    },
+    {
+      "arm": "A2",
+      "p99_per_role": {
+        "AlsaPlayback": 10,
+        "FileCapture": 20,
+        "feeder": 112,
+        "processing": 7
+      },
+      "p99_us": 109,
+      "trace_loss": 0,
+      "xruns": 0
+    }
+  ],
+  "c34_repeat_alsa_playback_p99_us": [
+    13,
+    12,
+    6
+  ],
+  "c34_repeat_p99_us": [
+    109,
+    107,
+    24
+  ],
+  "c34_restored": true,
+  "file_sha256": {
+    "C27_HANDOVER.patch": "808a449bdea4c08d524c87b3c553203518ad12b5c527d88713b1917fd4e05ad4",
+    "C29_CAMILLA_IDLE.patch": "565d3e52cdcd6505384e7a65fc45a3d27abb9fcb679f8e29e0f98d68a36cffff",
+    "C30_IDLE_PREARM.patch": "0a070f373fb841ef3f1bf32cfb7864edc44fbc046cf2d51cc2acb535b61addd3",
+    "C31_IDLE_PREARM.patch": "4e9360d1b8aa66df7cf8151bde836e6857b6bffcfd25c8f6447fe8474a791585",
+    "C32_RAMP_SETTLE.patch": "109374b02e753cc35afdcfb01eca2b9bedfd23dddefc19a9f2d443f11e1da254",
+    "CamillaDSP-883a615-alsa-eos-r2.patch": "4762beff4173028c4d446873ad1f9b4dd3239dffed8fe8339cd827d4f159241a",
+    "c33_guest.py": "ef0ccd5dec61e9292955c23dccf315c5789b8fbeecc71ec487a6ff82d18c7da0",
+    "c33_policy.py": "2b93d77de2e3a7837339fcc0887c002635bcfea14405ed070b23f3539c1f85f0",
+    "c33_post_guest.py": "91696b8b25ecbe992b36d76163745b36767f6cb5097ab53fc81080d649f7048f",
+    "c34_feeder_guest.py": "af00e18e13b6f90a7674f2b3f3a0ea99f61f4b9f5fb1aa8d32bb227a250bda32",
+    "c34_idle_guest.py": "ded2e14bfe7ff64cec46eb75653ca040a0889b0d473228590721f1df13369e18"
+  },
+  "module_sha256": "225b1cebbde9997b034ef5bd9f66339c31d70cf247f783d1912c37ae12946aa2",
+  "rate_hz": 44100,
+  "usb_exact_head_frames": 176400,
+  "usb_exact_tail_frames": 352800,
+  "usb_interrupt_deltas": [
+    0,
+    54421,
+    0,
+    0
+  ],
+  "usb_irq_cpu": 1
+}

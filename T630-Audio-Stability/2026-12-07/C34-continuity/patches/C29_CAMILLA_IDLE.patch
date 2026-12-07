@@ -1,0 +1,151 @@
+--- a/backend/experiment_profiles.py
++++ b/backend/experiment_profiles.py
+@@ -1,4 +1,4 @@
+-"""Startup-only selection for the private 0.4.92 experiment.
++"""Startup-only selection for the private 0.4.93 experiment.
+ 
+ No live switch, audio policy changes, filesystem writes or observed-state cache.
+ Four canonical module names are compiled from verified source bytes, ignoring pyc.
+@@ -12,23 +12,23 @@
+ import stat
+ import sys
+ 
+-VERSION = '0.4.92'
++VERSION = '0.4.93'
+ CONFIG_NAME = 'runtime-experiment.json'
+ ROOT = Path(__file__).resolve().parent
+ NAMES = ('player_router', 'native_route', 'native_player', 'native_audio')
+ BASE = {
+-    'player_router': ('player_router.py', '2ac77de372fc23e2bc18d1f0b467a9ea1f59064ed70484e69a23be97c5e6ffd4'),
++    'player_router': ('player_router.py', 'd0bd514395245083948b39dd2bc25a95b578ffa11ab824ac258c32ec3301398d'),
+     'native_route': ('native_route.py', '9562315aa8f5ec7a490bf26262175f90cf45791bf09f7def02bc8845859dceb9'),
+     'native_player': ('native_player.py', 'bf36a090188b452a5ddee4d15af92c53f31d6b8b006233f0faaba2d48a8102e8'),
+     'native_audio': ('native_audio.py', '8ff6a956a4f7039b9b503877165d775b0fa8ed909f399bceec8b6537049f31e0'),
+ }
+ OVERRIDES = {
+     'P0': {},
+-    'P1': {'player_router': ('experiment_variants/P1/player_router.py', '54bdde23b0a61a2e3b52093917816dfee30398b075d0ef58d570f8ab9a64dcd8')},
++    'P1': {'player_router': ('experiment_variants/P1/player_router.py', '9e7f8da803ec96aa7b817fdc8553a1a3cfb9d5e2f5ef27a14bb42b5be131d3f6')},
+     'P2': {'native_audio': ('experiment_variants/P2/native_audio.py', 'e905a8d6508371aaace5d9d99b87f5facdb41d38c940d8e20f5500bab2760386')},
+     'P3': {'native_audio': ('experiment_variants/P3/native_audio.py', '210c4df2811dc8859aa3882b1156ce1152e617b0a71af4614e7b65b3944123a7')},
+     'P4': {
+-        'player_router': ('experiment_variants/P4/player_router.py', '54bdde23b0a61a2e3b52093917816dfee30398b075d0ef58d570f8ab9a64dcd8'),
++        'player_router': ('experiment_variants/P4/player_router.py', '9e7f8da803ec96aa7b817fdc8553a1a3cfb9d5e2f5ef27a14bb42b5be131d3f6'),
+         'native_player': ('experiment_variants/P4/native_player.py', '8f9d93885edfbded56edb713325292658b2970db9fee256d01428bf37ff299ef'),
+     },
+ }
+--- a/backend/experiment_roles.py
++++ b/backend/experiment_roles.py
+@@ -53,7 +53,7 @@
+         process = identity(os.getpid())
+         audio.note('experimental-profile-active', profile=selection.profile,
+                    roles_enabled=selection.roles, process=process,
+-                   module_version='0.4.92', source_sha256={name: pin for name, _, pin in selection.sources})
++                   module_version='0.4.93', source_sha256={name: pin for name, _, pin in selection.sources})
+         if selection.roles:
+             audio.note('worker-thread-roles', **role_record(control, guard))
+     except (OSError, ValueError, TypeError, KeyError, IndexError):
+--- a/backend/experiment_variants/P1/player_router.py
++++ b/backend/experiment_variants/P1/player_router.py
+@@ -95,6 +95,20 @@
+     return result
+ 
+ 
++def routed_idle_args(arguments,route,override=Path('/run/daphile-camilla-idle.disable')):
++    """Only a verified RME Camilla loopback route may arm stock ALSA idle-close."""
++    out=list(arguments)
++    usb=route.get('usb',{})
++    if (usb.get('vendor'),usb.get('product'))!=('2a39','3fd3'):
++        return out
++    if os.path.lexists(override) or any(v.startswith('-C') for v in out):
++        return out
++    # Appending to the stock executable avoids a new daemon or player restart
++    # during inactivity. Only the Loopback writer gets this setting; the
++    # existing PCM handoff guards own suspension and wake of the real DAC.
++    return out+['-C','3']
++
++
+ def main():
+     base=Path(ROUTER_BASE)
+     native=base/'squeezelite'
+@@ -111,6 +125,7 @@
+                     raise RuntimeError('Untrusted private ALSA configuration')
+                 arguments=routed_buffer_args(arguments)
+                 os.environ['ALSA_CONFIG_PATH']=str(config)
++                arguments=routed_idle_args(arguments,route)
+     except (OSError,ValueError,KeyError,TypeError,RuntimeError):
+         # The native executable is retained independently of module versions.
+         # No argv, credentials, music URLs or private settings are logged.
+--- a/backend/experiment_variants/P4/player_router.py
++++ b/backend/experiment_variants/P4/player_router.py
+@@ -95,6 +95,20 @@
+     return result
+ 
+ 
++def routed_idle_args(arguments,route,override=Path('/run/daphile-camilla-idle.disable')):
++    """Only a verified RME Camilla loopback route may arm stock ALSA idle-close."""
++    out=list(arguments)
++    usb=route.get('usb',{})
++    if (usb.get('vendor'),usb.get('product'))!=('2a39','3fd3'):
++        return out
++    if os.path.lexists(override) or any(v.startswith('-C') for v in out):
++        return out
++    # Appending to the stock executable avoids a new daemon or player restart
++    # during inactivity. Only the Loopback writer gets this setting; the
++    # existing PCM handoff guards own suspension and wake of the real DAC.
++    return out+['-C','3']
++
++
+ def main():
+     base=Path(ROUTER_BASE)
+     native=base/'squeezelite'
+@@ -111,6 +125,7 @@
+                     raise RuntimeError('Untrusted private ALSA configuration')
+                 arguments=routed_buffer_args(arguments)
+                 os.environ['ALSA_CONFIG_PATH']=str(config)
++                arguments=routed_idle_args(arguments,route)
+     except (OSError,ValueError,KeyError,TypeError,RuntimeError):
+         # The native executable is retained independently of module versions.
+         # No argv, credentials, music URLs or private settings are logged.
+--- a/backend/player_router.py
++++ b/backend/player_router.py
+@@ -79,6 +79,20 @@
+     return result
+ 
+ 
++def routed_idle_args(arguments,route,override=Path('/run/daphile-camilla-idle.disable')):
++    """Only a verified RME Camilla loopback route may arm stock ALSA idle-close."""
++    out=list(arguments)
++    usb=route.get('usb',{})
++    if (usb.get('vendor'),usb.get('product'))!=('2a39','3fd3'):
++        return out
++    if os.path.lexists(override) or any(v.startswith('-C') for v in out):
++        return out
++    # Appending to the stock executable avoids a new daemon or player restart
++    # during inactivity. Only the Loopback writer gets this setting; the
++    # existing PCM handoff guards own suspension and wake of the real DAC.
++    return out+['-C','3']
++
++
+ def main():
+     base=Path(ROUTER_BASE)
+     native=base/'squeezelite'
+@@ -95,6 +109,7 @@
+                     raise RuntimeError('Untrusted private ALSA configuration')
+                 arguments=routed_buffer_args(arguments)
+                 os.environ['ALSA_CONFIG_PATH']=str(config)
++                arguments=routed_idle_args(arguments,route)
+     except (OSError,ValueError,KeyError,TypeError,RuntimeError):
+         # The native executable is retained independently of module versions.
+         # No argv, credentials, music URLs or private settings are logged.
+--- a/install.xml
++++ b/install.xml
+@@ -2,7 +2,7 @@
+ <extension>
+   <name>PLUGIN_DAPHILECAMILLADSP</name>
+   <module>Plugins::DaphileCamillaDSP::Plugin</module>
+-  <version>0.4.92</version>
++  <version>0.4.93</version>
+   <description>PLUGIN_DAPHILECAMILLADSP_DESC</description>
+   <creator>Daphile custom project</creator>
+   <defaultState>enabled</defaultState>
