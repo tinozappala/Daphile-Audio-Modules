@@ -92,3 +92,8 @@ Il t630 non è stato riavviato. Firmware, DSP e periferiche sono rimasti invaria
 
 - A/B/A su .0895 in UEFI/KVM isolato. Tre spegnimenti nativi e nuovi avvii. L’indice in `server.prefs` prima dei nuovi servizi era 0, 1, 0. Il recupero automatico del servizio RAM ha riportato 1, 1, 1, conservando la stessa coda in STOP. Nessun riavvio di servizio o mutazione di coda nella seconda fase.
 - Gli snapshot persistenti sono stati verificati con un riscontro indipendente in sola lettura. Il vantaggio già qualificato di #1280 riguarda il riavvio del solo LMS. Nessun cambiamento sul t630. Non si qualifica la perdita improvvisa di alimentazione.
+
+## Tredicesimo ciclo — contabilità T02 MMAP e riscontro sul DAC
+
+- Riscontro in sola lettura sul t630 in pausa. Squeezelite stock, PCM RME MMAP_INTERLEAVED stereo S32_LE a 44,1 kHz, periodo 441 frame e buffer 1.764 frame. Nessun comando di riproduzione, tuning o acquisizione USB attivati.
+- Riferimento MMAP di laboratorio su MATTEO. 15 casi limite e tre processi isolati con libasound 1.2.13 esatta della .0895. Ciascuno contabilizza 974.610 frame, 3.868 commit e 552 ritorni a inizio ring. Nessun percentile al DAC e nessuna promozione dei gate A07, T02 nativo o R22.
