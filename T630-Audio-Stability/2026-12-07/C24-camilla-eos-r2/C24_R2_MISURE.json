@@ -1,0 +1,495 @@
+{
+  "capture": "USB isochronous OUT, submitted and successfully completed, physical HP t630 and RME ADI-2 DAC FS",
+  "complete_source_frames_qualification": 3516184,
+  "cpu": {
+    "flat": {
+      "gain_percent": [
+        9.74,
+        10.222,
+        9.822,
+        9.48
+      ],
+      "median_percent": 9.781,
+      "prefix_frames_A_B": [
+        [
+          349184,
+          353147
+        ],
+        [
+          349184,
+          353147
+        ],
+        [
+          349184,
+          353147
+        ],
+        [
+          349184,
+          353147
+        ]
+      ],
+      "range_percent": [
+        9.48,
+        10.222
+      ]
+    },
+    "peq24x2": {
+      "gain_percent": [
+        6.045,
+        7.586,
+        7.242,
+        5.682
+      ],
+      "median_percent": 6.644,
+      "prefix_frames_A_B": [
+        [
+          349184,
+          353147
+        ],
+        [
+          349184,
+          353147
+        ],
+        [
+          349184,
+          353147
+        ],
+        [
+          349184,
+          353147
+        ]
+      ],
+      "range_percent": [
+        5.682,
+        7.586
+      ]
+    }
+  },
+  "deployed_and_192_comparison": [
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1020,
+      "frames": 131072,
+      "hz": 44100,
+      "profile": "flat",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1020,
+      "frames": 131072,
+      "hz": 44100,
+      "profile": "peq24x2",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 2039,
+      "frames": 131073,
+      "hz": 44100,
+      "profile": "flat",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 2039,
+      "frames": 131073,
+      "hz": 44100,
+      "profile": "peq24x2",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1018,
+      "frames": 133119,
+      "hz": 44100,
+      "profile": "flat",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1018,
+      "frames": 133119,
+      "hz": 44100,
+      "profile": "peq24x2",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1664,
+      "frames": 143707,
+      "hz": 48000,
+      "profile": "flat",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1664,
+      "frames": 143707,
+      "hz": 48000,
+      "profile": "peq24x2",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1631,
+      "frames": 288091,
+      "hz": 96000,
+      "profile": "flat",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1630,
+      "frames": 288091,
+      "hz": 96000,
+      "profile": "peq24x2",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 1,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1567,
+      "frames": 575835,
+      "hz": 192000,
+      "profile": "flat",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 1,
+      "chunk": 2048,
+      "deployed_buffer": true,
+      "extra_silent_frames": 1567,
+      "frames": 575835,
+      "hz": 192000,
+      "profile": "peq24x2",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 4096,
+      "deployed_buffer": false,
+      "extra_silent_frames": 3607,
+      "frames": 575835,
+      "hz": 192000,
+      "profile": "flat",
+      "target_chunks": 2
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 4096,
+      "deployed_buffer": false,
+      "extra_silent_frames": 3607,
+      "frames": 575835,
+      "hz": 192000,
+      "profile": "peq24x2",
+      "target_chunks": 2
+    }
+  ],
+  "elf_sha256": "d786eac3974214c583623168925b64ad1f167d5fb5a15f9161799df789ade464",
+  "installed": {
+    "clone_mounts_verified": true,
+    "lms_queue_ram_restart": true,
+    "worker_replaced_while_digest_persisted": true
+  },
+  "iso": {
+    "bios_and_uefi": true,
+    "bytes": 855769088,
+    "delta": [
+      "boot/fw2612050895/md5sum.txt",
+      "boot/fw2612050895/rootfs"
+    ],
+    "mb_hash_preserved": true,
+    "name": "Daphile-Next-Audio-fw2612050895-LMS1280-Camilla090-EOS-R2-LAB.iso",
+    "rootfs_sha256": "bc9ce523e66d5e720b6033c07dec7816cb69d6119310a2a789e9ec5f5ef4ef7d",
+    "sha256": "f24d12703fc4048634f5b011d961c18c5bc16dd187af3c5046fd9118858d2819",
+    "volume": "DaphileLIVE"
+  },
+  "iso_boot": {
+    "boot_loop_seconds": 47.881,
+    "guest_http_seen": true,
+    "lms9_0_3": true,
+    "mode": "iso",
+    "restricted_virtual_network_loopback_ingress_only": true,
+    "unmodified_boot_payload": true,
+    "vm_closed": true,
+    "web_info_exact": true
+  },
+  "large_block": [
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": false,
+      "extra_silent_frames": 1474,
+      "frames": 288091,
+      "hz": 96000,
+      "profile": "flat",
+      "target_chunks": 0
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": false,
+      "extra_silent_frames": 1630,
+      "frames": 288091,
+      "hz": 96000,
+      "profile": "peq24x2",
+      "target_chunks": 0
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 4096,
+      "deployed_buffer": false,
+      "extra_silent_frames": 3608,
+      "frames": 575835,
+      "hz": 192000,
+      "profile": "flat",
+      "target_chunks": 0
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 4096,
+      "deployed_buffer": false,
+      "extra_silent_frames": 3607,
+      "frames": 575835,
+      "hz": 192000,
+      "profile": "peq24x2",
+      "target_chunks": 0
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": false,
+      "extra_silent_frames": 1629,
+      "frames": 288091,
+      "hz": 96000,
+      "profile": "flat",
+      "target_chunks": 0
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 2048,
+      "deployed_buffer": false,
+      "extra_silent_frames": 1630,
+      "frames": 288091,
+      "hz": 96000,
+      "profile": "peq24x2",
+      "target_chunks": 0
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 4096,
+      "deployed_buffer": false,
+      "extra_silent_frames": 3607,
+      "frames": 575835,
+      "hz": 192000,
+      "profile": "flat",
+      "target_chunks": 0
+    },
+    {
+      "alsa_ptr_warnings": 0,
+      "chunk": 4096,
+      "deployed_buffer": false,
+      "extra_silent_frames": 3607,
+      "frames": 575835,
+      "hz": 192000,
+      "profile": "peq24x2",
+      "target_chunks": 0
+    }
+  ],
+  "native_integrated": {
+    "T2_applied_each": true,
+    "controller": "isolated test authority; stock user broker restored",
+    "cycles": 2,
+    "frames_each": 441347,
+    "route": "LMS, isolated stock Squeezelite, ALSA loopback, shipped arecord and DoP gate, packaged Camilla, physical RME"
+  },
+  "pair_order_flat_and_peq": [
+    "A/B",
+    "B/A",
+    "A/B",
+    "B/A"
+  ],
+  "qualification": [
+    {
+      "frames": 132096,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 492,
+      "profile": "flat",
+      "rate": 44100
+    },
+    {
+      "frames": 132096,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 492,
+      "profile": "peq24x2",
+      "rate": 44100
+    },
+    {
+      "frames": 132097,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 1004,
+      "profile": "flat",
+      "rate": 44100
+    },
+    {
+      "frames": 132097,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 1004,
+      "profile": "peq24x2",
+      "rate": 44100
+    },
+    {
+      "frames": 133119,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 494,
+      "profile": "flat",
+      "rate": 44100
+    },
+    {
+      "frames": 133119,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 494,
+      "profile": "peq24x2",
+      "rate": 44100
+    },
+    {
+      "frames": 353147,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 623,
+      "profile": "flat",
+      "rate": 44100
+    },
+    {
+      "frames": 353147,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 623,
+      "profile": "peq24x2",
+      "rate": 44100
+    },
+    {
+      "frames": 143707,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 650,
+      "profile": "flat",
+      "rate": 48000
+    },
+    {
+      "frames": 143707,
+      "hw_ptr_warnings": 0,
+      "padding_observed": 649,
+      "profile": "peq24x2",
+      "rate": 48000
+    },
+    {
+      "frames": 288091,
+      "hw_ptr_warnings": 1,
+      "padding_observed": 610,
+      "profile": "flat",
+      "rate": 96000
+    },
+    {
+      "frames": 288091,
+      "hw_ptr_warnings": 1,
+      "padding_observed": 609,
+      "profile": "peq24x2",
+      "rate": 96000
+    },
+    {
+      "frames": 575835,
+      "hw_ptr_warnings": 1,
+      "padding_observed": 559,
+      "profile": "flat",
+      "rate": 192000
+    },
+    {
+      "frames": 575835,
+      "hw_ptr_warnings": 1,
+      "padding_observed": 559,
+      "profile": "peq24x2",
+      "rate": 192000
+    }
+  ],
+  "rate_hz_cpu": 44100,
+  "release_scope": "Laboratory candidate. Remaining: ordinary resident physical broker with the user queue, Flat/Bypass level-matched switch, native T02 and R22.",
+  "squeezelite_alsa": {
+    "arms": 6,
+    "matching_frames_each": 441347,
+    "window_normalised_cpu_gains_pct": [
+      12.023,
+      5.586,
+      -19.063
+    ]
+  },
+  "startup_192": [
+    {
+      "chunk": 2048,
+      "median_ms": 21.295,
+      "pointer_events": 4,
+      "profile": "flat",
+      "start_to_first_usb_completion_ms": [
+        21.938,
+        44.625,
+        20.6,
+        20.653
+      ]
+    },
+    {
+      "chunk": 2048,
+      "median_ms": 24.331,
+      "pointer_events": 4,
+      "profile": "peq24x2",
+      "start_to_first_usb_completion_ms": [
+        23.937,
+        45.517,
+        23.797,
+        24.725
+      ]
+    },
+    {
+      "chunk": 4096,
+      "median_ms": 21.998,
+      "pointer_events": 0,
+      "profile": "flat",
+      "start_to_first_usb_completion_ms": [
+        64.898,
+        22.464,
+        21.533,
+        21.087
+      ]
+    },
+    {
+      "chunk": 4096,
+      "median_ms": 66.721,
+      "pointer_events": 0,
+      "profile": "peq24x2",
+      "start_to_first_usb_completion_ms": [
+        26.051,
+        67.369,
+        66.074,
+        67.472
+      ]
+    }
+  ]
+}
