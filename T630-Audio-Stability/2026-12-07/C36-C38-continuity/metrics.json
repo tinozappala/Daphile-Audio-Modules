@@ -1,0 +1,28 @@
+{
+  "module_sha256": "e15ec10e766e4851cf86d357788a97e9f2845d54c2031639a8b0148dbc17157a",
+  "engine_sha256": "d786eac3974214c583623168925b64ad1f167d5fb5a15f9161799df789ade464",
+  "r6a_lab_iso_sha256": "4b9693e132f64c2c3e3dc4fcb219996652ca32db7885015d6bccb4ee99514233",
+  "physical": {
+    "sample_rate_hz": 44100,
+    "audio_cpus": [2, 3],
+    "xhci_cpu": 1,
+    "xhci_play_irqs_per_second": [1874, 1891],
+    "xhci_stop_irqs": [0, 0, 0],
+    "cpu_play_percent": [8.579, 9.075, 9.188],
+    "cpu_stop_percent": [5.709, 5.959, 6.111],
+    "aggregate_p99_us": [108, 109, 109],
+    "alsa_playback_p99_us": [6, 11, 13],
+    "feeder_p99_us": [111, 112, 111],
+    "head_frames_bit_exact": 176400,
+    "tail_frames_bit_exact": 352800,
+    "xruns": 0
+  },
+  "virtual": {
+    "uefi_live": "pass",
+    "openrc_installed_clone": "pass",
+    "c33_hardware_gate_tests": 10,
+    "c33_default_on_in_supported_hardware": true,
+    "c33_noop_on_qemu": true
+  },
+  "r6a_physical_boot": "pending"
+}

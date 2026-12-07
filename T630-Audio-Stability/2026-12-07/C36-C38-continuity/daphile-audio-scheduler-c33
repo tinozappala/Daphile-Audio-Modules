@@ -1,0 +1,26 @@
+#!/sbin/openrc-run
+description="Daphile t630 C33 xHCI policy from sealed Camilla 0.4.97"
+driver="/usr/local/share/daphile-release/hdo/c33-pinned-irq/c33_factory_boot.py"
+command="/usr/bin/python3"
+command_args="-B ${driver}"
+command_background="yes"
+pidfile="/run/daphile-audio-scheduler-c33.pid"
+retry="TERM/15"
+
+depend() {
+    need localmount
+    after diskmount cpufreq daphile-audio-host mediaserver busybox-sysklogd
+}
+
+start() {
+    if ! "${command}" -B "${driver}" --applies; then
+        einfo "C33 not applicable to this hardware or existing configuration"
+        return 0
+    fi
+    default_start
+}
+
+stop() {
+    [ -s "${pidfile}" ] || return 0
+    default_stop
+}
