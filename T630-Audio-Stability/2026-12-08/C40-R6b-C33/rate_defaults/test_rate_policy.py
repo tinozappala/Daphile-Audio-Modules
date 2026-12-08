@@ -1,11 +1,20 @@
 """Qualification of default/override PCM rate inference; no audio effects."""
-import sys,tempfile,unittest
+import sys,tempfile,types,unittest
 from pathlib import Path
 from unittest.mock import patch
 
 HERE=Path(__file__).resolve().parent
 BACKEND=HERE.parent.parent/'C36_source'/'DaphileCamillaDSP'/'backend'
 sys.path[:0]=[str(HERE),str(BACKEND)]
+if not BACKEND.is_dir():
+ for name,attrs in {
+  'native_queue':{'current_row':None,'snapshot_rows':None},
+  'native_route':{'NATIVE_SHA256':''},
+  'player_router':{'selected_card':None,'usb_identity':None},
+ }.items():
+  module=types.ModuleType(name)
+  for key,value in attrs.items():setattr(module,key,value)
+  sys.modules[name]=module
 import native_player as np
 
 class EffectiveSettings(unittest.TestCase):
