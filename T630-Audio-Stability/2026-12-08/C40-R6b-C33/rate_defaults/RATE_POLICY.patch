@@ -1,0 +1,49 @@
+--- a/DaphileCamillaDSP/backend/native_player.py
++++ b/DaphileCamillaDSP/backend/native_player.py
+@@ -119,6 +119,37 @@
+     try:rate=float(value)
+     except (ValueError,OverflowError):return None
+     return int(rate) if math.isfinite(rate) and rate.is_integer() and 8000<=rate<=768000 else None
++
++
++def effective_pcm_settings(preferences,read_defaults):
++    """Resolve only unambiguous Daphile literals, honoring device overrides.
++
++    Daphile sources defaults.conf before the device's volume.conf. Never
++    evaluate either file as shell code and never infer an absent default.
++    """
++    keys=('RESAMPLE','RATELIMIT')
++    def literal(text,key):
++        if not isinstance(text,str):return False,None
++        mentions=[line for line in text.splitlines()
++                  if not line.lstrip().startswith('#') and re.search(r'\b'+key+r'\b',line)]
++        if not mentions:return True,None
++        if len(mentions)!=1:return False,None
++        m=re.fullmatch(re.escape(key)+r'=([A-Za-z0-9_]+)',mentions[0])
++        return (True,m[1]) if m else (False,None)
++    selected={}
++    for key in keys:
++        valid,value=literal(preferences,key)
++        if not valid:return None
++        if value is not None:selected[key]=value
++    if len(selected)!=len(keys):
++        try:defaults=read_defaults()
++        except (OSError,UnicodeError):return None
++        for key in keys:
++            if key in selected:continue
++            valid,value=literal(defaults,key)
++            if not valid or value is None:return None
++            selected[key]=value
++    return selected
+ 
+ 
+ _SOURCE_RPC_LOCAL=threading.local()
+@@ -303,7 +334,7 @@
+         rate=nominal_pcm_rate(snapshot.get('metadata',{}).get('samplerate'))
+         if rate is None:return None
+         preferences=Path(target['path']).read_text()
+-        settings=dict(re.findall(r'^(RESAMPLE|RATELIMIT)=(.*)$',preferences,re.M))
++        settings=effective_pcm_settings(preferences,lambda:Path('/opt/spac/share/defaults.conf').read_text())
+         info=Path('/run/spacd/info')/(str(target['card'])+'.0')
+         if settings!={'RESAMPLE':'exception','RATELIMIT':'0'} or not info.exists():return None
+         declared=re.search(r'^PCM_RATES=(.*)$',info.read_text(),re.M)
