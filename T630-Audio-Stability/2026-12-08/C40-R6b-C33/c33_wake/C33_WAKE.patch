@@ -1,0 +1,47 @@
+--- a/c33_policy.py
++++ b/c33_policy.py
+@@ -5,6 +5,7 @@
+ import os
+ import re
+ import signal
++import subprocess
+ import sys
+ import time
+ from pathlib import Path as P
+@@ -73,12 +74,35 @@
+     return rd(d/"smp_affinity_list"),rd(d/"effective_affinity_list")
+ 
+ 
++def read_idle_rme_descriptors(irq):
++    """One read-only USB transaction to complete a deferred IRQ migration."""
++    need(rd(PCM)=="closed" and rme_irq()==irq,"descriptor read requires the owned idle RME")
++    devices=[]
++    for path in P('/sys/bus/usb/devices').glob('*'):
++        try:
++            if rd(path/'idVendor')=='2a39' and rd(path/'idProduct')=='3fd3':
++                devices.append(path.resolve(strict=True))
++        except OSError:
++            continue
++    need(len(devices)==1 and CTRL.name in devices[0].parts,"descriptor target changed")
++    bus=rd(devices[0]/'busnum');device=rd(devices[0]/'devnum')
++    need(bus.isdigit() and device.isdigit() and 1<=int(bus)<=255 and 1<=int(device)<=255,
++         "invalid RME bus address")
++    command=P('/usr/bin/lsusb')
++    need(command.is_file() and rd(PCM)=='closed' and rme_irq()==irq,"descriptor-read preflight changed")
++    result=subprocess.run([str(command),'-v','-s',f'{int(bus):03d}:{int(device):03d}'],
++                          stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=10)
++    need(result.returncode==0,"read-only RME descriptor request failed")
++
++
+ def irq_set(irq, request, effective):
+     need(rme_irq()==irq,"IRQ generation changed")
+     (PROC/"irq"/irq/"smp_affinity_list").write_text(request+"\n")
+-    for _ in range(60):
++    for attempt in range(60):
+         if irq_current(irq)==(request,effective):
+             return
++        if attempt==2 and rd(PCM)=="closed":
++            read_idle_rme_descriptors(irq)
+         time.sleep(.025)
+     raise RuntimeError("IRQ delivery does not match chosen CPU")
+ 
