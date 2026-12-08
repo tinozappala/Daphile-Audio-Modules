@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-import c33_factory_boot_fixed as b
+import c33_factory_boot as b
 
 
 class Response:
