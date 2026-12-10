@@ -1,0 +1,136 @@
+--- a/DaphileCamillaDSP/backend/experiment_profiles.py
++++ b/DaphileCamillaDSP/backend/experiment_profiles.py
+@@ -1,4 +1,4 @@
+-"""Startup-only selection for the private 0.4.100 experiment.
++"""Startup-only selection for the private 0.4.101 experiment.
+ 
+ No live switch, audio policy changes, filesystem writes or observed-state cache.
+ Four canonical module names are compiled from verified source bytes, ignoring pyc.
+@@ -12,14 +12,14 @@
+ import stat
+ import sys
+ 
+-VERSION = '0.4.100'
++VERSION = '0.4.101'
+ CONFIG_NAME = 'runtime-experiment.json'
+ ROOT = Path(__file__).resolve().parent
+ NAMES = ('player_router', 'native_route', 'native_player', 'native_audio')
+ BASE = {
+     'player_router': ('player_router.py', 'd0bd514395245083948b39dd2bc25a95b578ffa11ab824ac258c32ec3301398d'),
+     'native_route': ('native_route.py', '9562315aa8f5ec7a490bf26262175f90cf45791bf09f7def02bc8845859dceb9'),
+-    'native_player': ('native_player.py', 'c521cd0718966451312e55455409a1e0b298c4abec4d7391f38b736b514ff206'),
++    'native_player': ('native_player.py', 'e77144a2b42888245729122dba71363f002c2a6e6f0fa2bc0108ddb1bd7078b6'),
+     'native_audio': ('native_audio.py', '07edafbc9dec3b293cfac07bbb5150cb18d35587bc64c0a21e153acbdd0cbd45'),
+ }
+ OVERRIDES = {
+@@ -29,7 +29,7 @@
+     'P3': {'native_audio': ('experiment_variants/P3/native_audio.py', '07bfe97c6690fc67b90b9abfa526ddc230b007c3ef8737434c514e46938910e3')},
+     'P4': {
+         'player_router': ('experiment_variants/P4/player_router.py', '9e7f8da803ec96aa7b817fdc8553a1a3cfb9d5e2f5ef27a14bb42b5be131d3f6'),
+-        'native_player': ('experiment_variants/P4/native_player.py', '564c7d7ebe2b6ad0c5ec4a62463f7350b688962c5797b58c783a42c8bd896e56'),
++        'native_player': ('experiment_variants/P4/native_player.py', '0a4be60ad758febd6927b190adc6b7d91179b686c80665428ea5af600fe534e6'),
+     },
+ }
+ UNAVAILABLE = {}
+--- a/DaphileCamillaDSP/backend/experiment_roles.py
++++ b/DaphileCamillaDSP/backend/experiment_roles.py
+@@ -53,7 +53,7 @@
+         process = identity(os.getpid())
+         audio.note('experimental-profile-active', profile=selection.profile,
+                    roles_enabled=selection.roles, process=process,
+-                   module_version='0.4.100', source_sha256={name: pin for name, _, pin in selection.sources})
++                   module_version='0.4.101', source_sha256={name: pin for name, _, pin in selection.sources})
+         if selection.roles:
+             audio.note('worker-thread-roles', **role_record(control, guard))
+     except (OSError, ValueError, TypeError, KeyError, IndexError):
+--- a/DaphileCamillaDSP/backend/experiment_variants/P4/native_player.py
++++ b/DaphileCamillaDSP/backend/experiment_variants/P4/native_player.py
+@@ -321,10 +321,27 @@
+         # observation repeats the native device and current-source checks.
+         return self._current_source(target)
+ 
++    def _read_lms_source(self,target,commands):
++        # A session observation includes both status and read-only auxiliary
++        # lookups. A transient failure in any of them invalidates the entire
++        # observation; it is not an instruction to disable the DSP.
++        allowed=(commands==['status','-','1','tags:uoTI']
++                 or (len(commands)==4 and commands[:2]==['playlist','path'] and commands[-1]=='?')
++                 or (len(commands)==5 and commands[0]=='songinfo' and commands[-1]=='tags:uoTI'))
++        if not allowed:raise ValueError('Read-only LMS source request required')
++        try:return self.rpc(target['mac'],commands)
++        except TimeoutError:
++            raise TimeoutError('LMS source observation timed out') from None
++        except urllib.error.HTTPError as error:
++            if error.code not in (408,429,502,503,504):raise
++            raise TimeoutError('LMS source observation unavailable') from None
++        except (urllib.error.URLError,ConnectionError):
++            raise TimeoutError('LMS source observation unavailable') from None
++
+     def _current_source(self,target):
+         """One current row for monitoring, not the entire possibly long queue."""
+         self.guard(target)
+-        status=self.rpc(target['mac'],['status','-','1','tags:uoTI'])
++        status=self._read_lms_source(target,['status','-','1','tags:uoTI'])
+         count=observed_integer(status.get('playlist_tracks'),0,2147483647,'Dimensione della coda')
+         mode=status.get('mode')
+         if count==0 and mode=='stop':
+@@ -335,7 +352,7 @@
+             rows=[] if 'playlist_loop' not in status else observed_tracks(status.get('playlist_loop'))
+         else:
+             index=observed_integer(status.get('playlist_cur_index'),0,count-1,'Indice della coda')
+-            rpc=lambda cmd:self.rpc(target['mac'],cmd)
++            rpc=lambda cmd:self._read_lms_source(target,cmd)
+             rows=observed_tracks([current_row(rpc,status,index)])
+         if len(rows)!=(1 if count else 0) or mode not in ('play','pause','stop') or (not count and mode!='stop'):
+             raise RuntimeError('Sorgente corrente non osservabile integralmente')
+--- a/DaphileCamillaDSP/backend/native_player.py
++++ b/DaphileCamillaDSP/backend/native_player.py
+@@ -319,10 +319,27 @@
+         # observation repeats the native device and current-source checks.
+         return self._current_source(target)
+ 
++    def _read_lms_source(self,target,commands):
++        # A session observation includes both status and read-only auxiliary
++        # lookups. A transient failure in any of them invalidates the entire
++        # observation; it is not an instruction to disable the DSP.
++        allowed=(commands==['status','-','1','tags:uoTI']
++                 or (len(commands)==4 and commands[:2]==['playlist','path'] and commands[-1]=='?')
++                 or (len(commands)==5 and commands[0]=='songinfo' and commands[-1]=='tags:uoTI'))
++        if not allowed:raise ValueError('Read-only LMS source request required')
++        try:return self.rpc(target['mac'],commands)
++        except TimeoutError:
++            raise TimeoutError('LMS source observation timed out') from None
++        except urllib.error.HTTPError as error:
++            if error.code not in (408,429,502,503,504):raise
++            raise TimeoutError('LMS source observation unavailable') from None
++        except (urllib.error.URLError,ConnectionError):
++            raise TimeoutError('LMS source observation unavailable') from None
++
+     def _current_source(self,target):
+         """One current row for monitoring, not the entire possibly long queue."""
+         self.guard(target)
+-        status=self.rpc(target['mac'],['status','-','1','tags:uoTI'])
++        status=self._read_lms_source(target,['status','-','1','tags:uoTI'])
+         count=observed_integer(status.get('playlist_tracks'),0,2147483647,'Dimensione della coda')
+         mode=status.get('mode')
+         if count==0 and mode=='stop':
+@@ -333,7 +350,7 @@
+             rows=[] if 'playlist_loop' not in status else observed_tracks(status.get('playlist_loop'))
+         else:
+             index=observed_integer(status.get('playlist_cur_index'),0,count-1,'Indice della coda')
+-            rpc=lambda cmd:self.rpc(target['mac'],cmd)
++            rpc=lambda cmd:self._read_lms_source(target,cmd)
+             rows=observed_tracks([current_row(rpc,status,index)])
+         if len(rows)!=(1 if count else 0) or mode not in ('play','pause','stop') or (not count and mode!='stop'):
+             raise RuntimeError('Sorgente corrente non osservabile integralmente')
+--- a/DaphileCamillaDSP/install.xml
++++ b/DaphileCamillaDSP/install.xml
+@@ -2,7 +2,7 @@
+ <extension>
+   <name>PLUGIN_DAPHILECAMILLADSP</name>
+   <module>Plugins::DaphileCamillaDSP::Plugin</module>
+-  <version>0.4.100</version>
++  <version>0.4.101</version>
+   <description>PLUGIN_DAPHILECAMILLADSP_DESC</description>
+   <creator>Daphile custom project</creator>
+   <defaultState>enabled</defaultState>
