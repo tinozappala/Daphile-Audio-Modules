@@ -1,0 +1,74 @@
+--- a/DaphileCamillaDSP/backend/peq/server.py
++++ b/DaphileCamillaDSP/backend/peq/server.py
+@@ -55,9 +55,11 @@
+  def status(self):
+   if not self.audio:return dict(self.audio_status(),native_alsa_xrun=native_alsa_xrun_unavailable())
+   def read_route():
+-   while not self.apply_lock.acquire(timeout=.025):
++   for _ in range(8):
++    if self.apply_lock.acquire(timeout=.025):break
+     pending=getattr(self.audio,'startup_snapshot',None)
+     if pending is not None:return dict(pending),None,True
++   else:raise TimeoutError('Native audio state is busy')
+    try:return self.audio.status(),self.route,False
+    finally:self.apply_lock.release()
+   def transition(audio,route):
+@@ -236,7 +238,10 @@
+      if self.client_address[0]!='127.0.0.1':self.send(403,{'error':'Loopback observation required'});return
+      try:self.send(200,app.native_audio_status())
+      except TimeoutError:self.send(503,{'error':'Native audio state is busy'})
+-    elif path=='/api/status': self.send(200,app.status())
++    elif path=='/api/status':
++     try:status=app.status()
++     except TimeoutError:self.send(503,{'error':'Stato audio temporaneamente occupato'})
++     else:self.send(200,status)
+     elif path=='/api/profile':
+      try:self.send(200,app.current_profile())
+      except (ValueError,OSError):self.send(503,{'error':'Profilo corrente non disponibile'})
+--- a/DaphileRME/backend/rme_server.py
++++ b/DaphileRME/backend/rme_server.py
+@@ -108,6 +108,7 @@
+                 path = urllib.parse.urlsplit(self.path).path
+                 if not self.authorized(): return self.send(401, {'error':'Authentication required'})
+                 if not operations.acquire(blocking=False): return self.send(409, {'error':'RME operation in progress'})
++                response_status = 200
+                 try:
+                     if path == '/api/rme/read':
+                         if data: raise ValueError('Unexpected read fields')
+@@ -168,12 +169,14 @@
+                         if set(data) != {'confirm'} or data['confirm'] is not True: raise ValueError('Explicit recovery acknowledgement required')
+                         result = (peq if '/peq/' in path else audio).recover(transaction_state)
+                         cache.invalidate()
+-                    else: return self.send(404, {'error':'Unknown endpoint'})
+-                    self.send(200, result)
++                    else:
++                        response_status, result = 404, {'error':'Unknown endpoint'}
+                 finally: operations.release()
+-            except control.RevisionConflict as exc:self.send(412,{'error':str(exc),'state':exc.current,'settings_write_commands_sent':0})
+-            except (ValueError, KeyError, TypeError, OverflowError) as exc: self.send(400, {'error':str(exc)})
+-            except (RuntimeError, OSError, subprocess.SubprocessError) as exc: self.send(503, {'error':str(exc)})
++            except control.RevisionConflict as exc:return self.send(412,{'error':str(exc),'state':exc.current,'settings_write_commands_sent':0})
++            except (ValueError, KeyError, TypeError, OverflowError) as exc: return self.send(400, {'error':str(exc)})
++            except (RuntimeError, OSError, subprocess.SubprocessError) as exc: return self.send(503, {'error':str(exc)})
++            # A disconnected browser must not hold or repeat a DAC transaction.
++            return self.send(response_status, result)
+     server = ThreadingHTTPServer(('127.0.0.1',port), Handler)
+     server.daemon_threads = False  # Complete transactions before graceful exit.
+     return server
+--- a/DaphileCamillaDSP/backend/ui/app.js
++++ b/DaphileCamillaDSP/backend/ui/app.js
+@@ -120,8 +120,12 @@
+  $('peqToggle').disabled=audioBusy||Boolean(syncQueue.running)||!audio||!profile;$('peqToggle').textContent=audioBusy?'Attendi…':audio?.recovery_required?'Ripristina audio':enabled?'Disattiva equalizzatore':'Attiva equalizzatore';$('peqToggle').setAttribute('aria-pressed',String(enabled));
+  paintSync();
+ }
+-async function status(){if(audioBusy||statusBusy||syncQueue.running)return;statusBusy=true;const epoch=audioEpoch;try{const s=await api('/api/status');if(audioBusy||epoch!==audioEpoch)return;renderAudio(s.audio,s);$('moduleVersion').textContent='CamillaDSP '+s.module_version;if(s.connected&&s.sample_rate&&engineRate!==s.sample_rate){engineRate=s.sample_rate;if($('rate').value==='auto'){rebuildAB();refreshChart();}}}
+- catch{renderAudio(null,{connected:false});}finally{statusBusy=false;}}
++async function status(){if(audioBusy||statusBusy||syncQueue.running)return;statusBusy=true;const epoch=audioEpoch;try{const s=await api('/api/status');if(audioBusy||epoch!==audioEpoch||syncQueue.running)return;renderAudio(s.audio,s);$('moduleVersion').textContent='CamillaDSP '+s.module_version;if(s.connected&&s.sample_rate&&engineRate!==s.sample_rate){engineRate=s.sample_rate;if($('rate').value==='auto'){rebuildAB();refreshChart();}}}
++ catch{
++  if(audioBusy||epoch!==audioEpoch||syncQueue.running)return;
++  renderAudio(null,{connected:false});
++  $('audioPathNote').textContent='Stato audio temporaneamente non verificabile. Attendi il prossimo aggiornamento.';
++ }finally{statusBusy=false;}}
+ async function audioAction(enabled){
+  if(audioBusy||syncQueue.running||(enabled&&!validFields()))return;syncQueue.cancelTimer();audioBusy=true;audioEpoch++;renderAudio(audioState);
+  const submitted=clone(profile),version=syncQueue.version;let succeeded=false;
