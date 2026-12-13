@@ -108,3 +108,4 @@ assert os.readlink(u/'etc/runlevels/default/spacd')=='/'+spacd and (u/spacd).is_
 record=dict(c153_tests=14,inputs=pins,parent=src['iso_sha256'],version=new,iso=build['iso'],size=build['size'],sha256=build['iso_sha256'],kernel=build['kernel'],kernel_unchanged=True,initrd_unchanged=True,verified_entries=len(after),delta={k:[before.get(k),after[k]] for k in delta})
 dump('verified154.json',record)
 print('VERIFIED',record['iso'],record['size'],record['sha256'])
+
