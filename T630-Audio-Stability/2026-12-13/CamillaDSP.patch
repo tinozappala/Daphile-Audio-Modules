@@ -1,0 +1,85 @@
+--- a/DaphileCamillaDSP/backend/experiment_profiles.py
++++ b/DaphileCamillaDSP/backend/experiment_profiles.py
+@@ -13,5 +13,5 @@
+ import sys
+ 
+-VERSION = '0.4.123'
++VERSION = '0.4.124'
+ CONFIG_NAME = 'runtime-experiment.json'
+ ROOT = Path(__file__).resolve().parent
+--- a/DaphileCamillaDSP/backend/experiment_roles.py
++++ b/DaphileCamillaDSP/backend/experiment_roles.py
+@@ -54,5 +54,5 @@
+         audio.note('experimental-profile-active', profile=selection.profile,
+                    roles_enabled=selection.roles, process=process,
+-                   module_version='0.4.123', source_sha256={name: pin for name, _, pin in selection.sources})
++                   module_version='0.4.124', source_sha256={name: pin for name, _, pin in selection.sources})
+         if selection.roles:
+             audio.note('worker-thread-roles', **role_record(control, guard))
+--- a/DaphileCamillaDSP/backend/peq/__init__.py
++++ b/DaphileCamillaDSP/backend/peq/__init__.py
+@@ -1 +1 @@
+-__version__ = '0.4.88'
++__version__ = '0.4.124'
+--- a/DaphileCamillaDSP/backend/ui/app.js
++++ b/DaphileCamillaDSP/backend/ui/app.js
+@@ -116,5 +116,5 @@
+  const active=enabled&&Boolean(audio?.active)&&!fault&&!unknown,gainOnly=active&&typeof audio.message==='string'&&audio.message.startsWith('Compatibilita PCM:');
+  const title=unknown?'Verifica non disponibile':fault?'Intervento necessario':gainOnly?'PCM: solo guadagni del preset':active?'Equalizzatore attivo':enabled&&dsd?'Equalizzatore escluso per DSD':enabled&&audio.mode==='armed-unsupported'?'Escluso per questo formato':enabled?'Equalizzatore pronto':'Equalizzatore disattivato';
+- $('peqState').textContent=unknown?'Non verificato':fault?'Da verificare':gainOnly?'EQ sospeso':active?'Attivo':enabled&&dsd?'Escluso per DSD':enabled?'Pronto':'Disattivato';$('peqDot').classList.toggle('idle',!active);$('peqDot').classList.toggle('armed',enabled&&!active);
++ $('peqState').textContent=unknown?'Non verificato':fault?'Da verificare':gainOnly?'EQ sospeso':active?'Attivo':enabled&&dsd?'Escluso per DSD':enabled&&audio.mode==='armed-unsupported'?'Formato escluso':enabled?'Pronto':'Disattivato';$('peqDot').classList.toggle('idle',!active);$('peqDot').classList.toggle('armed',enabled&&!active);
+  $('audioPath').textContent=title;$('audioPathNote').textContent=fault?(audio?.message||'Verifica il recupero del percorso audio da Daphile.'):gainOnly?audio.message+' Il grafico mostra il preset, non i filtri effettivamente applicati.':enabled&&dsd?'La riproduzione DSD rimane nativa. I tuoi filtri si riattivano automaticamente con audio compatibile.':enabled?'I tuoi filtri sono pronti. Puoi modificare le bande anche senza musica.':'Puoi attivarlo anche senza musica. Si esclude automaticamente per DSD e si riattiva con audio compatibile.';
+  $('peqToggle').disabled=audioBusy||Boolean(syncQueue.running)||!audio||!profile;$('peqToggle').textContent=audioBusy?'Attendi…':audio?.recovery_required?'Ripristina audio':enabled?'Disattiva equalizzatore':'Attiva equalizzatore';$('peqToggle').setAttribute('aria-pressed',String(enabled));
+@@ -177,5 +177,42 @@
+ $('refresh').onclick=guard(async()=>{await Promise.allSettled([!profile?load():Promise.resolve(),status()]);});
+ $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='peq-'+profile.id+'.json';a.click();URL.revokeObjectURL(url);};
+-$('import').onchange=guard(async()=>{const f=$('import').files[0];if(!f)return;try{if(f.size>131072||!f.name.toLowerCase().endsWith('.json'))throw Error('Importa un file JSON entro 128 KiB');let p;try{p=JSON.parse(await f.text());}catch{throw Error('Il file JSON non è leggibile.');}await api('/api/preview',{profile:p,rate:previewRate(p)});p.id=uuid();setProfile(p);changed();}finally{$('import').value='';}});
++// Parse first for syntax. Tokenize only structural brackets and JSON strings,
++// decoding each member name before comparison (including escaped spellings).
++function parseUniqueProfile(raw) {
++ const result=JSON.parse(raw),stack=[];
++ for(const m of raw.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]/g)){
++  const s=m[0];
++  if(s==='{'||s==='['){if(stack.length>=32)throw Error('Struttura JSON troppo profonda.');stack.push(s==='{'?new Set():null);}
++  else if(s==='}'||s===']')stack.pop();
++  else if(stack.at(-1)&&/^\s*:/.test(raw.slice(m.index+s.length))){
++    const name=JSON.parse(s),names=stack.at(-1);
++    if(names.has(name))throw Error('Il file JSON contiene chiavi duplicate.');
++    names.add(name);
++  }
++ }
++ return result;
++}
++
++$('import').onchange=guard(async()=>{
++ const f=$('import').files[0];
++ if(!f)return;
++ try{
++  if(f.size>131072||!f.name.toLowerCase().endsWith('.json'))throw Error('Importa un file JSON entro 128 KiB.');
++  if(!audioState||audioBusy||syncQueue.running||syncQueue.blocked||syncQueue.ack!==syncQueue.version)
++    throw Error('Attendi la sincronizzazione del profilo o rileggi lo stato prima di importare.');
++  const current=profileRevision,version=syncQueue.version,active=audioState.enabled;
++  const raw=await f.text();
++  let p;
++  try{p=parseUniqueProfile(raw);}catch(e){throw Error(e instanceof SyntaxError?'Il file JSON non è leggibile.':e.message);}
++  await api('/api/preview',{profile:p,rate:previewRate(p)});
++  if(!p.compatibility.rates.includes(48000))throw Error('Questo archivio richiede anche la compatibilità a 48 kHz. Profilo corrente invariato.');
++  if(p.bypass||!p.enabled||p.levels.auto_headroom)
++   throw Error('Importazione annullata. Questo file richiede bypass, EQ spento o attenuazione automatica. Il pannello non può conservarne lo stato.');
++  if(!audioState||audioState.enabled!==active||audioBusy||current!==profileRevision||version!==syncQueue.version||syncQueue.running||syncQueue.blocked)
++   throw Error('Stato variato durante la lettura del file. Riprova dopo la sincronizzazione.');
++  if(active&&!window.confirm('Il DSP è abilitato. Applicare ora il profilo importato alla riproduzione?'))return;
++  p.id=uuid();setProfile(p);changed();
++ }finally{$('import').value='';}
++});
+ $('rewfile').onchange=guard(async()=>{const f=$('rewfile').files[0];if(!f)return;try{const name=f.name.toLowerCase();if(name.endsWith('.frd'))throw Error('Il formato FRD descrive una misura, non i filtri PEQ. In REW scegli Equaliser: Generic, poi Export filter settings as text e importa il TXT.');if(!name.endsWith('.txt'))throw Error('Seleziona il TXT dei filtri: in REW scegli Equaliser: Generic, poi Export filter settings as text. I file MDAT e REQ non sono supportati.');if(f.size>65536)throw Error('Il TXT dei filtri deve essere entro 64 KiB. Non usare il file della misura.');rewPreview=await api('/api/rew/preview',{text:await f.text(),channel,rate:previewRate()});$('rewSummary').textContent=`${rewPreview.bands.length} bande riconosciute per ${rewPreview.channel}. La conferma sostituirà ${profile.mode==='linked'?'le bande di entrambi i canali collegati':'le bande di questo canale'}.`;$('rewIssues').textContent=rewPreview.issues.map(x=>`Riga ${x.line}: ${x.reason}`).join('\n')||'Tutti i filtri sono supportati.';$('rewConfirm').disabled=!rewPreview.can_apply;$('rewDialog').showModal();}finally{$('rewfile').value='';}});
+ $('rewCancel').onclick=()=>$('rewDialog').close();$('rewConfirm').onclick=()=>{if(!rewPreview?.can_apply||!editable())return;const old=clone(profile);undoable(()=>{setProfile(old);changed();});channel=rewPreview.channel;profile.peq[channel]=clone(rewPreview.bands);syncLinked();$('rewDialog').close();changed();render();};
+--- a/DaphileCamillaDSP/install.xml
++++ b/DaphileCamillaDSP/install.xml
+@@ -3,5 +3,5 @@
+   <name>PLUGIN_DAPHILECAMILLADSP</name>
+   <module>Plugins::DaphileCamillaDSP::Plugin</module>
+-  <version>0.4.123</version>
++  <version>0.4.124</version>
+   <description>PLUGIN_DAPHILECAMILLADSP_DESC</description>
+   <creator>Daphile custom project</creator>

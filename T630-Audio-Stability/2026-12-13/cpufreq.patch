@@ -1,0 +1,13 @@
+--- a/opt/daphile/bin/cpufreq.sh
++++ b/opt/daphile/bin/cpufreq.sh
+@@ -14,6 +14,10 @@
+         ;;
+     conf)
+         hw_cpufreq=$(/usr/local/bin/sysvar.sh hw_cpufreq)
++        if [[ $(cat /sys/class/dmi/id/product_name 2>/dev/null) == "HP t630 Thin Client" ]]
++        then
++            hw_cpufreq=1200000
++        fi
+ 
+         if [[ "$hw_cpufreq" =~ ^(ondemand|performance)$ ]]
+         then

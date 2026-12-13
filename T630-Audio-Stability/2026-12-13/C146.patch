@@ -1,0 +1,184 @@
+--- a/Slim/Plugin/FullTextSearch/Plugin.pm
++++ b/Slim/Plugin/FullTextSearch/Plugin.pm
+@@ -280,9 +280,18 @@
+ 
+ 	my $dbh = Slim::Schema->dbh;
+ 
+-	$dbh->do('DROP TABLE IF EXISTS ' . $name);
+-
+ 	my $temp = (main::DEBUGLOG && $log->is_debug) ? '' : 'TEMPORARY';
++
++	# C146. Keep each helper local to this connection. DROP can return
++	# SQLITE_LOCKED if another prepared statement is still reading.
++	if ($temp) {
++		$dbh->do("CREATE TEMPORARY TABLE IF NOT EXISTS $name (id INTEGER PRIMARY KEY, fulltextweight INTEGER)");
++		$dbh->do("DELETE FROM temp.$name");
++	}
++	else {
++		$dbh->do('DROP TABLE IF EXISTS ' . $name);
++		$dbh->do("CREATE TABLE $name (id INTEGER PRIMARY KEY, fulltextweight INTEGER)");
++	}
+ 
+ 	$orderOrLimit = 'LIMIT 0' if !$tokens;
+ 
+@@ -294,13 +303,20 @@
+ 		$log2->is_debug && $log2->debug( "Fulltext search query ($type): $searchSQL" );
+ 	}
+ 
+-	$dbh->do("CREATE $temp TABLE $name (id INTEGER PRIMARY KEY, fulltextweight INTEGER)");
+ 	$dbh->do($searchSQL);
+ }
+ 
+ sub dropHelperTable {
+ 	return if $log->debug;
+-	Slim::Schema->dbh->do('DROP TABLE IF EXISTS ' . $_[1]);
++	my $dbh = Slim::Schema->dbh;
++	my $name = $_[1];
++	if (main::DEBUGLOG && $log->is_debug) {
++		$dbh->do('DROP TABLE IF EXISTS ' . $name);
++	}
++	elsif ($dbh->selectrow_array("SELECT 1 FROM sqlite_temp_master WHERE type='table' AND name=? COLLATE NOCASE", undef, $name)) {
++		# Some search modes don't build a helper at all.
++		$dbh->do("DELETE FROM temp.$name");
++	}
+ }
+ 
+ sub parseSearchTerm {
+@@ -511,6 +527,33 @@
+ 	return join(' ', Slim::Utils::Misc::uniq(split(/\s/, $text)));
+ }
+ 
++# C146. Work on a second FTS4 index during the normal external scan.
++# Readers see the previous generation until _publishIndex commits.
++# Only transform the plugin's own constant SQL, before binding user data.
++sub _indexSQL {
++	my ($sql, $target) = @_;
++	$sql =~ s/\bfulltext\b/$target/g if $target;
++	return $sql;
++}
++
++sub _publishIndex {
++	my ($dbh) = @_;
++	# No scanner callbacks or forceCommit inside this transaction.
++	# DBD::SQLite is in AutoCommit=0 in scanner.pl.
++	eval {
++		$dbh->do("DROP TABLE IF EXISTS fulltext_terms");
++		$dbh->do("DROP TABLE IF EXISTS fulltext");
++		$dbh->do("ALTER TABLE fulltext_c146_stage RENAME TO fulltext");
++		$dbh->do("CREATE VIRTUAL TABLE fulltext_terms USING fts4aux(fulltext)");
++		$dbh->commit or die $dbh->errstr;
++		1;
++	} or do {
++		my $error = $@ || 'Fulltext publish failed';
++		eval { $dbh->rollback };
++		die $error;
++	};
++}
++
+ sub _rebuildIndex {
+ 	my $progress = shift;
+ 
+@@ -524,10 +567,16 @@
+ 
+ 	$scanlog->error("Initialize fulltext table");
+ 
+-	$dbh->do("DROP TABLE IF EXISTS fulltext;") or $scanlog->error($dbh->errstr);
++	my $stage = main::SCANNER && CAN_FTS4 && !$dbh->{AutoCommit}
++		&& lc($dbh->selectrow_array('PRAGMA main.journal_mode') || '') eq 'wal';
++	my $target = $stage ? 'fulltext_c146_stage' : 'fulltext';
++	# Never publish a partial shadow if a statement failed.
++	local $dbh->{RaiseError} = $stage ? 1 : $dbh->{RaiseError};
++
++	$dbh->do("DROP TABLE IF EXISTS $target;") or $scanlog->error($dbh->errstr);
+ 	if ( CAN_FTS4 ) {
+ 		main::DEBUGLOG && $log->debug("New SQLite - enable advanced fts4 features (notindexed)");
+-		$dbh->do("CREATE VIRTUAL TABLE fulltext USING fts4(id, type, w10, w5, w3, w1, matchinfo=fts3);") or $scanlog->error($dbh->errstr);
++		$dbh->do("CREATE VIRTUAL TABLE $target USING fts4(id, type, w10, w5, w3, w1, matchinfo=fts3);") or $scanlog->error($dbh->errstr);
+ 	}
+ 	else {
+ 		main::DEBUGLOG && $log->debug("Old SQLite - don't enable advanced fts4 features");
+@@ -542,7 +591,7 @@
+ 	my $sql = sprintf(SQL_CREATE_TRACK_ITEM, '', '');
+ 
+ #	main::DEBUGLOG && $scanlog->is_debug && $scanlog->debug($sql);
+-	$dbh->do($sql) or $scanlog->error($dbh->errstr);
++	$dbh->do(_indexSQL($sql, $target)) or $scanlog->error($dbh->errstr);
+ 	main::idleStreams() unless main::SCANNER;
+ 
+ 	$scanlog->error("Create fulltext index for albums");
+@@ -551,7 +600,7 @@
+ 	$sql = sprintf(SQL_CREATE_ALBUM_ITEM, '', '');
+ 
+ #	main::DEBUGLOG && $scanlog->is_debug && $scanlog->debug($sql);
+-	$dbh->do($sql) or $scanlog->error($dbh->errstr);
++	$dbh->do(_indexSQL($sql, $target)) or $scanlog->error($dbh->errstr);
+ 	main::idleStreams() unless main::SCANNER;
+ 
+ 	$scanlog->error("Create fulltext index for contributors");
+@@ -561,7 +610,7 @@
+ 	$sql = sprintf(SQL_CREATE_CONTRIBUTOR_ITEM, '', '');
+ 
+ #	main::DEBUGLOG && $scanlog->is_debug && $scanlog->debug($sql);
+-	$dbh->do($sql) or $scanlog->error($dbh->errstr);
++	$dbh->do(_indexSQL($sql, $target)) or $scanlog->error($dbh->errstr);
+ 	main::idleStreams() unless main::SCANNER;
+ 
+ 	$scanlog->error("Create fulltext index for works");
+@@ -570,7 +619,7 @@
+ 	$dbh->do(SQL_DROP_WORKTEMP) or $scanlog->error($dbh->errstr);
+ 	$dbh->do(SQL_CREATE_WORKTEMP) or $scanlog->error($dbh->errstr);
+ 	$sql = sprintf(SQL_CREATE_WORK_ITEM, '', '');
+-	$dbh->do($sql) or $scanlog->error($dbh->errstr);
++	$dbh->do(_indexSQL($sql, $target)) or $scanlog->error($dbh->errstr);
+ 	main::idleStreams() unless main::SCANNER;
+ 
+ 	$scanlog->error("Create fulltext index for playlists");
+@@ -582,7 +631,7 @@
+ 	# use fulltext information for tracks to populate a playlist's record with track information
+ 	# this should allow us to find playlists not only based on the playlist title, but its tracks, too
+ 	foreach my $playlist ( Slim::Schema->rs('Playlist')->getPlaylists('all')->all ) {
+-		_createPlaylistItem($playlist);
++		_createPlaylistItem($playlist, undef, $target);
+ 		Slim::Schema->forceCommit if main::SCANNER;
+ 	}
+ 
+@@ -592,14 +641,19 @@
+ 	$progress && $progress->update(string('DBOPTIMIZE_PROGRESS'));
+ 	Slim::Schema->forceCommit if main::SCANNER;
+ 
+-	$dbh->do("INSERT INTO fulltext(fulltext) VALUES('optimize');") or $scanlog->error($dbh->errstr);
++	$dbh->do("INSERT INTO $target($target) VALUES('optimize');") or $scanlog->error($dbh->errstr);
+ 
+ 	$progress && $progress->update(string('DBOPTIMIZE_PROGRESS'));
+ 	Slim::Schema->forceCommit if main::SCANNER;
+ 	main::idleStreams() unless main::SCANNER;
+ 
+-	$dbh->do("DROP TABLE IF EXISTS fulltext_terms;") or $scanlog->error($dbh->errstr);
+-	$dbh->do("CREATE VIRTUAL TABLE fulltext_terms USING fts4aux(fulltext);") or $scanlog->error($dbh->errstr);
++	if ($stage) {
++		_publishIndex($dbh);
++	}
++	else {
++		$dbh->do("DROP TABLE IF EXISTS fulltext_terms;") or $scanlog->error($dbh->errstr);
++		$dbh->do("CREATE VIRTUAL TABLE fulltext_terms USING fts4aux(fulltext);") or $scanlog->error($dbh->errstr);
++	}
+ 
+ 	$progress->final(BUILD_STEPS) if $progress;
+ 	Slim::Schema->forceCommit if main::SCANNER;
+@@ -611,14 +665,14 @@
+ }
+ 
+ sub _createPlaylistItem {
+-	my ($playlist, $update) = @_;
++	my ($playlist, $update, $target) = @_;
+ 
+ 	return unless $playlist && ref $playlist;
+ 
+ 	my $sql = $update ? sprintf(SQL_CREATE_PLAYLIST_ITEM, 'OR REPLACE') : sprintf(SQL_CREATE_PLAYLIST_ITEM, '');
+ 	main::DEBUGLOG && $scanlog->is_debug && $scanlog->error( $sql . ' [' . Data::Dump::dump($playlist->id) .']' );
+ 
+-	Slim::Schema->dbh->do($sql, undef, $playlist->title . ' ' . $playlist->titlesearch, $playlist->url, $playlist->id);
++	Slim::Schema->dbh->do(_indexSQL($sql, $target), undef, $playlist->title . ' ' . $playlist->titlesearch, $playlist->url, $playlist->id);
+ }
+ 
+ sub _initPopularTerms {

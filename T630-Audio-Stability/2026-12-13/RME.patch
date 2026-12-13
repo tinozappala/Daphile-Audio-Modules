@@ -1,0 +1,331 @@
+--- a/DaphileRME/backend/rme/ui/index.html
++++ b/DaphileRME/backend/rme/ui/index.html
+@@ -18,5 +18,16 @@
+ <p class="model-note">Modello standard indicativo dei soli cinque filtri PEQ: non è una misura né una ricostruzione dei coefficienti proprietari RME. Il grafico mostra la curva configurata anche quando l’EQ è spento. Toni e volume sono esclusi.</p>
+ <div class="table-scroll"><table><thead><tr><th>Banda</th><th>Filtro</th><th>Frequenza · Hz</th><th>Guadagno · dB</th><th>Q</th></tr></thead><tbody id="bands"></tbody></table></div>
+-<div class="actions"><button id="restore-peq">Annulla ultima modifica</button><button id="recover-peq" class="quiet">Recupera operazione interrotta</button></div></section><section class="panel eq-memories" id="dac-presets">
++<div class="actions"><button id="restore-peq">Annulla ultima modifica</button><button id="recover-peq" class="quiet">Recupera operazione interrotta</button></div></section><details class="panel" id="compare-panel">
++<summary><strong>Confronta curve A/B</strong> · copie locali</summary>
++<p class="muted">Copia in A o B le cinque bande confermate per ciascun canale. Puoi cambiare i parametri nell’editor e confrontare una seconda lettura. Qui confronti solo i valori. I pulsanti di questo riquadro non inviano comandi al DAC.</p>
++<p id="compare-title" class="eyebrow"></p>
++<div class="actions"><button id="compare-a">Copia in A</button><button id="compare-b">Copia in B</button><button id="compare-swap" class="quiet">Scambia colonne</button></div>
++<div id="compare-table" hidden><p id="compare-count"></p><div class="table-scroll"><table><thead><tr><th>Banda</th><th>A</th><th>B</th><th>Confronto</th></tr></thead><tbody id="compare-rows"></tbody></table></div></div>
++<p class="muted">Le copie sono separate per uscita e si perdono ricaricando la pagina. Per conservarle esporta il JSON. Importa solo file A/B di questa uscita, senza livelli o impostazioni del dispositivo.</p>
++<div class="actions"><button id="compare-export">Esporta JSON</button><button class="quiet" id="compare-clear">Svuota confronto</button></div>
++<label>Importa confronto JSON <input type="file" id="compare-file" accept=".json,application/json"></label>
++<p id="compare-feedback" role="status" aria-live="polite"></p>
++</details>
++<section class="panel eq-memories" id="dac-presets">
+ <h2>Salva una curva nel DAC</h2>
+ <p>Scegli la memoria di destinazione e scrivi il nome. La curva attuale dell’uscita selezionata resta in ascolto.</p>
+--- a/DaphileRME/backend/rme/ui/studio.js
++++ b/DaphileRME/backend/rme/ui/studio.js
+@@ -63,5 +63,8 @@
+ const PAGES={eq:['Equalizzatore','Regola il suono e salva la curva nel DAC.'],levels:['Uscite e volume','Controlla il livello e configura l’uscita giusta.'],tones:['Toni e loudness','Il timbro e la compensazione per l’ascolto a basso volume.'],signal:['Stereo e percorso audio','Sorgenti, immagine stereo e conversione.'],setups:['Setup del DAC','Nove memorie per la configurazione completa del DAC.'],display:['Display e telecomando','Personalizza l’aspetto e le assegnazioni del DAC.'],device:['Dispositivo e stato','Il comportamento del DAC e le informazioni realmente lette.']};
+ let state=null,work=null,side='stereo',busy=false,editStore=null,graph=null;
+-let autoSync=null;
++let autoSync=null,checking=true,waiting=true,watchTimer=null;
++function availability(lock,again=false){
++ checking=lock;waiting=again;gate();paintStatus();
++}
+ let currentPage='eq',dragging=false;
+ let stateGeneration=0,pollInFlight=false,sessionReady=false,verifyRequired=false,recoveryRequired=false,slowOperation=false;
+@@ -86,5 +89,9 @@
+  const fresh=editable(next),conflicts=[];
+  if(state&&state.identity===next.identity&&preserve)work=mergeEdits(work,editable(state),fresh,'',conflicts);
+- else{work=fresh;editStore=new EqEditStore('daphile:rme:studio:v2:'+next.identity);const saved=preserve?editStore.read('workspace'):null;if(saved?.identity===next.identity&&saved.work&&saved.baseline)work=mergeEdits(saved.work,saved.baseline,fresh,'',conflicts);}
++ else{work=fresh;editStore=new EqEditStore('daphile:rme:studio:v2:'+next.identity);const saved=preserve?editStore.read('workspace'):null;if(saved?.identity===next.identity&&saved.work&&saved.baseline&&!equal(saved.work,fresh)){
++    // Never mix an unsent draft from another window/session into live controls.
++    editStore.write('previousDraft',saved);
++    tell('Bozza precedente non confermata. Sono mostrati i valori del DAC. Per modificarli intervieni di nuovo sui controlli.');
++   }}
+  state=clone(next);recoveryRequired=Boolean(next.pending);stateGeneration++;remember();if(paint)render();return conflicts;
+ }
+@@ -124,7 +131,7 @@
+   if(n.matches('[data-view],#zoom,#scale,#show-bands'))continue;
+   if(n.id==='read'||n.matches('#recover-main,#recover-peq,#recover-audio')){
+-   n.disabled=busy||Boolean(autoSync?.running)||(n.id!=='read'&&!recoveryRequired);continue;
+-  }
+-  n.disabled=busy||!state||verifyRequired||recoveryRequired||n.dataset.unavailable==='true'||
++   n.disabled=busy||waiting||pollInFlight||Boolean(autoSync?.running)||(n.id!=='read'&&!recoveryRequired);continue;
++  }
++  n.disabled=busy||checking||!state||verifyRequired||recoveryRequired||n.dataset.unavailable==='true'||
+     Boolean(autoSync?.active&&n.matches('button,#output,#hardware-slot,#store-slot,[data-side],#chip')&&n.id!=='retry-sync');
+  }
+@@ -135,7 +142,8 @@
+  let message='';
+  if(busy)message=slowOperation?'In attesa del DAC. Puoi continuare a navigare.':'Comunicazione con il DAC…';
++ else if(checking)message=waiting?'Attendi la conferma del DAC…':'Lettura da verificare. Usa Rileggi DAC.';
+  else if(recoveryRequired)message='Operazione RME in attesa di recupero';
+  else if(verifyRequired)message='Usa Rileggi DAC per verificare l’esito.';
+- else if(autoSync?.blocked)message='Modifiche non confermate';
++ else if(autoSync?.blocked)message='Bozza non confermata. Riprova le modifiche o rileggi il DAC per scartarle.';
+  else if(autoSync?.active)message='Aggiornamento DAC…';
+  $('sync-state').textContent=message;
+@@ -149,8 +157,8 @@
+  finally{clearTimeout(slow);busy=false;slowOperation=false;gate();paintStatus();draw();}
+ }
+-async function refresh(preserve=true){const next=await api('api/rme/snapshot',{}),conflicts=adopt(next,preserve);$('connection').textContent='DAC letto · '+new Date(next.read_time*1000).toLocaleTimeString('it-IT');return conflicts;}
++async function refresh(preserve=true){const next=await api('api/rme/snapshot',{}),conflicts=adopt(next,preserve);availability(false);$('connection').textContent='DAC letto · '+new Date(next.read_time*1000).toLocaleTimeString('it-IT');return conflicts;}
+ async function fresh(){const conflicts=await refresh();if(conflicts.length)throw Error('Alcuni parametri sono cambiati dal DAC o da un altro controller. Rileggi il DAC prima di riprovare.');}
+ function requireResult(result){if(!['applied-verified','restored-verified','no-change'].includes(result.status)||result.readback_verified!==true||!validState(result.state)){if(result.status==='rollback-incomplete')recoveryRequired=true;throw Error(result.status==='failed-restored'?'Applicazione non riuscita. I valori precedenti sono stati ripristinati; le tue regolazioni restano disponibili.':result.status==='rollback-incomplete'?'Operazione non verificata. Usa Recupera operazione interrotta prima di applicare altre modifiche.':'Il DAC non ha confermato la modifica. Rileggi il dispositivo prima di riprovare.');}return result.state;}
+-function validInputs(){return !busy&&!verifyRequired&&!recoveryRequired&&Boolean(state);}
++function validInputs(){return !checking&&!busy&&!verifyRequired&&!recoveryRequired&&Boolean(state);}
+ function syncPaint(){
+  if(!autoSync)return;
+@@ -159,10 +167,10 @@
+ }
+ function queueValue(key,value,final=true,delay=380){
+- if(!autoSync.blocked)tell('');
++ if(checking)return; if(!autoSync.blocked)tell('');
+  const output=out();setValue(key,value,output);
+  autoSync.edit('value:'+output+':'+key,{kind:'value',identity:state.identity,output,key,value},final,delay);
+ }
+ function queueEq(final=true,enabled){
+- if(!autoSync.blocked)tell('');
++ if(checking)return; if(!autoSync.blocked)tell('');
+  const output=out(),request={kind:'eq',identity:state.identity,output,side:enabled===undefined?side:'stereo'};
+  if(enabled===undefined)request.bands=clone(work.eq[output][bandSide()]);else request.enabled=enabled;
+@@ -232,4 +240,8 @@
+ async function immediate(key,value){queueValue(key,value,true,0);return autoSync.flush();}
+ function fieldControl(key,cap){
++ if(key==='auto_reference'&&cap.writable){
++  if(state.outputs[out()].auto_reference)cap={...cap,writable:false,reason:'Auto Ref attivo. Disattivazione bloccata per evitare un salto di livello.'};
++
++ }
+   const row=node('div',{class:'field-control'+(!cap.writable?' unavailable':'')}),id='field-'+key,labelText=HARDWARE_LABELS[key]||cap.label,label=node('label',{htmlFor:id},labelText+(cap.unit?' · '+cap.unit:''));row.append(label);
+  const value=valueFor(key);let input;
+@@ -239,5 +251,7 @@
+   input.dataset.unavailable=String(!cap.writable);input.setAttribute('aria-label',labelText);input.disabled=!cap.writable||busy;row.append(input);
+   if(key==='reference_level'&&work.outputs[out()].auto_reference)input.dataset.unavailable='true';
+- input.onchange=()=>{if(input.type==='checkbox'){immediate(key,input.checked);return;}if(input.value===''||!input.reportValidity())return;queueValue(key,Number(input.value));if(key==='display_mode'||key==='meter_color')renderDisplay();};
++ input.onchange=()=>{if(input.type==='checkbox'){
++    if(key==='auto_reference'&&input.checked&&!window.confirm('Attivare Auto Ref? Per disattivarlo dovrai usare il DAC. Il modulo blocca il ritorno a OFF per evitare variazioni di livello.')){input.checked=false;return;}
++    immediate(key,input.checked);return;}if(input.value===''||!input.reportValidity())return;queueValue(key,Number(input.value));if(key==='display_mode'||key==='meter_color')renderDisplay();};
+  if(input.type==='number')input.oninput=()=>{if(input.value!==''&&input.checkValidity())queueValue(key,Number(input.value));else autoSync.incomplete('value:'+out()+':'+key);};
+  if(['volume','balance','stereo_width'].includes(key)&&value!==undefined){
+@@ -284,5 +298,5 @@
+ function bandEditable(){if(!state||verifyRequired||recoveryRequired)return false;const eq=state.current_eq[out()],preset=state.outputs[out()].eq_preset;if(!Number.isInteger(preset)||preset<0||preset>21)return false;if(side!=='stereo'&&!eq.dual_eq)return false;if(side==='stereo'&&eq.dual_eq&&!equal(work.eq[out()].left,work.eq[out()].right))return false;return true;}
+ function bandChange(id,patch,final=true){
+- if(busy||!bandEditable())return;const channels=side==='stereo'?['left','right']:[side];
++ if(checking||busy||!bandEditable())return;const channels=side==='stereo'?['left','right']:[side];
+  for(const s of channels){const b=work.eq[out()][s].find(b=>b.band===id);if(patch.frequency!==undefined){let f=Math.max(id<=3?20:200,Math.min(20000,patch.frequency));b.frequency=f>2040?Math.round(f/10)*10:Math.round(f);}if(patch.gain!==undefined)b.gain=Math.max(-12,Math.min(12,Math.round(patch.gain*2)/2));if(patch.q!==undefined)b.q=Number(Math.max(.5,Math.min(id<=3?9.9:5,patch.q)).toFixed(1));if(patch.type!==undefined)b.type=patch.type;}
+  for(const input of $('bands').querySelectorAll(`[data-band="${id}"] [data-field]`)){input.value=work.eq[out()][bandSide()].find(b=>b.band===id)[input.dataset.field];if(input.dataset.field==='frequency')input.step=Number(input.value)>2040?10:1;}remember();draw();queueEq(final);
+@@ -327,10 +341,10 @@
+ function renderStatus(){
+  const o=out(),eq=state.current_eq[o];$('actual-eq').textContent=NAMES[o]+' · EQ '+(eq.eq_enabled?'ON':'OFF')+(eq.eq_enabled!==eq.eq_enabled_right?' · L/R differenti':'');
+- $('output-cards').replaceChildren(...OUTS.map(output=>{const b=node('button',{class:'output-card'+(output===o?' selected':'')});b.dataset.localView='true';b.dataset.output=output;b.append(node('span',{class:'rme-icon','aria-hidden':'true'},{line:'🔊',phones:'🎧',iem:'🎵'}[output]),node('small',{},NAMES[output]),node('strong',{},state.outputs[output].volume===undefined?'Non disponibile':state.outputs[output].volume.toFixed(1)+' dB'),node('span',{},output==='iem'?'IEM · riferimento fisso −3 dBu':state.outputs[output].mute?'Mute attivo':state.outputs[output].dim?'Dim attivo':'Livello letto dal DAC'));b.onclick=()=>{if(busy||autoSync?.active)return;$('output').value=output;render();};return b;}));
++ $('output-cards').replaceChildren(...OUTS.map(output=>{const b=node('button',{class:'output-card'+(output===o?' selected':'')});b.dataset.localView='true';b.dataset.output=output;b.append(node('span',{class:'rme-icon','aria-hidden':'true'},{line:'🔊',phones:'🎧',iem:'🎵'}[output]),node('small',{},NAMES[output]),node('strong',{},state.outputs[output].volume===undefined?'Non disponibile':state.outputs[output].volume.toFixed(1)+' dB'),node('span',{},output==='iem'?'IEM · riferimento fisso −3 dBu':state.outputs[output].mute?'Mute attivo':state.outputs[output].dim?'Dim attivo':'Livello letto dal DAC'));b.onclick=()=>{if(busy||autoSync?.active)return;$('output').value=output;compareMessage('');render();renderHardware();};return b;}));
+  const vol=state.outputs[o].volume,ref=work.outputs[o].loudness_reference;
+  $('loudness-state').textContent=typeof vol==='number'&&typeof ref==='number'?'Volume letto '+vol.toFixed(1)+' dB · riferimento '+ref.toFixed(1)+' dB. '+(vol>=ref+20?'A questo volume la compensazione loudness è nulla.':vol<=ref?'A questo volume la compensazione è massima.':'La compensazione diminuisce aumentando il volume.'):'Relazione loudness / volume non disponibile.';
+  $('signal-path').replaceChildren();for(const [i,[title,value]]of [['INGRESSO',capFor('source').options[state.outputs[o].source]||'Non disponibile'],['ELABORAZIONE','EQ '+(eq.eq_enabled?'ON':'OFF')+' · toni '+(state.outputs[o].tone_enabled?'ON':'OFF')],['USCITA',NAMES[o]]].entries()){if(i)$('signal-path').append(node('span',{class:'path-arrow','aria-hidden':'true'},'→'));const n=node('div',{class:'path-node'});n.append(node('span',{class:'rme-icon','aria-hidden':'true'},['🔌','∿','🔊'][i]),node('small',{},title),node('strong',{},value));$('signal-path').append(n);}
+  const status=$('device-status');status.replaceChildren();
+- for(const [label,value]of [['Connessione','DAC letto e identificato'],['Clock',state.capabilities.device.clock_source.options[state.device.clock_source]||'Non disponibile'],['Frequenza',state.capabilities.device.sample_rate.options[state.device.sample_rate]||'Non disponibile'],['Formato','Non disponibile'],['Uscita visualizzata',NAMES[o]],['Ultima lettura',new Date(state.read_time*1000).toLocaleTimeString('it-IT')]]){const n=node('div',{class:'status-item'});n.append(node('small',{},label),node('strong',{},value));status.append(n);}
++ for(const [label,value]of [['Connessione',checking?'Lettura da confermare':'DAC letto e identificato'],['Clock',state.capabilities.device.clock_source.options[state.device.clock_source]||'Non disponibile'],['Frequenza',state.capabilities.device.sample_rate.options[state.device.sample_rate]||'Non disponibile'],['Formato','Non rilevato dal modulo'],['Uscita visualizzata',NAMES[o]],['Ultima lettura',new Date(state.read_time*1000).toLocaleTimeString('it-IT')]]){const n=node('div',{class:'status-item'});n.append(node('small',{},label),node('strong',{},value));status.append(n);}
+  const st=state.status_messages?.[0],diagnostics=$('diagnostics');
+  if(st)diagnostics.textContent='Revisione protocollo letta: '+st.protocol_revision+'. Codice revisione hardware: '+st.device_revision_bits+'. I campi IOStatus non documentati non vengono interpretati.';
+@@ -340,5 +354,5 @@
+ }
+ function renderDisplay(){const p=$('display-preview');p.classList.toggle('light',work.device.display_mode===0);p.style.setProperty('--meter',['#70dfca','#70dfff','#f5ba70','#b6c3cf','#fa8f9f','#f4a25e'][work.device.meter_color]||'#70dfca');}
+-function render(){if(!state){gate();return;}renderBands();renderFields();renderStatus();renderDisplay();draw();gate();paintStatus();}
++function render(){if(!state){gate();return;}paintPair();renderBands();renderFields();renderStatus();renderDisplay();draw();gate();paintStatus();}
+ function switchPage(page){if(!PAGES[page])return;currentPage=page;document.documentElement.dataset.rmePage=page;document.querySelectorAll('[data-page]').forEach(n=>n.hidden=n.dataset.page!==page);document.querySelectorAll('[data-view]').forEach(n=>{if(n.dataset.view===page)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});$('page-title').textContent=PAGES[page][0];$('page-subtitle').textContent=PAGES[page][1];if(page==='eq')draw();}
+ 
+@@ -464,4 +478,6 @@
+  if(pollInFlight||!pollingAllowed())return;
+  const generation=stateGeneration;pollInFlight=true;
++ // A GET may itself start a hardware inventory. Lock before sending it.
++ availability(true,true);
+  try{
+   await ensureSession();
+@@ -471,24 +487,150 @@
+   // user has started interacting with controls since this request began.
+   if(generation!==stateGeneration||!pollingAllowed())return;
+-  if(validState(value.state)){
+-   const next=value.state;
+-   if(!state||next.revision!==state.revision||!equal(next.pending,state.pending)||!equal(next.hardware_names,state.hardware_names)||
+-      (!state.status_messages?.length&&next.status_messages?.length)){
++  if(value.error)throw Error('DAC');
++  if(value.refreshing===true){
++    const age=Number.isFinite(value.age_seconds)?' · dati di '+Math.round(value.age_seconds)+' s fa':'';
++    $('connection').textContent=(value.state?'Aggiornamento DAC':'Prima lettura del DAC…')+age;
++    return;
++  }
++  if(value.refreshing!==false||!validState(value.state)||!Number.isFinite(value.age_seconds)||value.age_seconds<0||value.age_seconds>=15)
++    throw Error('DAC');
++  const next=value.state;
++  if(!state||next.revision!==state.revision||next.identity!==state.identity||!equal(next.pending,state.pending)||
++     !equal(next.hardware_names,state.hardware_names)||!equal(next.context,state.context)||!equal(next.status_messages,state.status_messages)){
+     adopt(next);renderHardware();
+-   }
+-   $('connection').textContent=(value.error?'Ultima lettura DAC · ':'DAC letto · ')+new Date(next.read_time*1000).toLocaleTimeString('it-IT');
+-  }else if(!state){
+-   $('connection').textContent=value.error||value.state?'DAC da rileggere':'Prima lettura del DAC…';
+-  }
++  }else state.read_time=next.read_time;
++  $('connection').textContent='DAC letto · '+new Date(next.read_time*1000).toLocaleTimeString('it-IT');
++  availability(false);
+  }catch{
+-  if(generation===stateGeneration&&!state)$('connection').textContent='Connessione RME da verificare';
+- }
+- finally{pollInFlight=false;}
++  if(generation===stateGeneration){
++    availability(true,false);
++    $('connection').textContent='Lettura non confermata · Rileggi DAC';
++  }
++ }finally{
++  pollInFlight=false;gate();
++  if(state)renderStatus();
++ }
+ }
+ async function watch(){
++ clearTimeout(watchTimer);
+  await poll();
+- setTimeout(watch,state?5000:1000);
+-}
++ clearTimeout(watchTimer);
++ watchTimer=setTimeout(watch,waiting?400:5000);
++}
++// Parse first for syntax. Tokenize only structural brackets and JSON strings,
++// decoding each member name before comparison (including escaped spellings).
++function parseUniqueProfile(raw) {
++ const result=JSON.parse(raw),stack=[];
++ for(const m of raw.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]/g)){
++  const s=m[0];
++  if(s==='{'||s==='['){if(stack.length>=32)throw Error('Struttura JSON troppo profonda.');stack.push(s==='{'?new Set():null);}
++  else if(s==='}'||s===']')stack.pop();
++  else if(stack.at(-1)&&/^\s*:/.test(raw.slice(m.index+s.length))){
++    const name=JSON.parse(s),names=stack.at(-1);
++    if(names.has(name))throw Error('Il file JSON contiene chiavi duplicate.');
++    names.add(name);
++  }
++ }
++ return result;
++}
++// Session-only software snapshots. No transport, workspace or device writes.
++const comparisons=new Map();
++let compareIdentity=null,importing=false;
++function pair(){
++ if(compareIdentity!==state.identity){comparisons.clear();compareIdentity=state.identity;}
++ if(!comparisons.has(out()))comparisons.set(out(),[null,null]);
++ return comparisons.get(out());
++}
++function captureEq(){
++ const e=state.current_eq[out()];
++ if(Boolean(e.eq_enabled)!==Boolean(e.eq_enabled_right))throw Error('Stati EQ diversi fra L e R. Il formato richiede uno stato comune.');
++ return {schema:2,output:out(),enabled:Boolean(e.eq_enabled),channels:{left:clone(e.left),right:clone(e.right)},audio:{},settings:{},device:{}};
++}
++function pairDocument(){
++ const slots=pair().map((p,i)=>p?{name:NAMES[out()]+' '+('AB'[i]),profile:clone(p)}:null);
++ return {format:'daphile-rme-software-presets',version:2,device_identity:'portable',scope:'EQ only; local comparison',slots:{revision:0,slots:[...slots,null,null]}};
++}
++function parsePair(raw,output){
++ const d=parseUniqueProfile(raw);
++ const keys=(o,names)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===names.length&&names.every(k=>Object.hasOwn(o,k));
++ const bad=()=>{throw Error('File non compatibile. Usa un confronto A/B RME con sole bande EQ per '+NAMES[output]+'.');};
++ if(!keys(d,['format','version','device_identity','scope','slots'])||d.format!=='daphile-rme-software-presets'||d.version!==2||
++    typeof d.device_identity!=='string'||typeof d.scope!=='string'||!keys(d.slots,['revision','slots'])||!Number.isSafeInteger(d.slots.revision)||d.slots.revision<0)bad();
++ const rows=d.slots.slots;
++ if(!Array.isArray(rows)||rows.length!==4||rows[2]!==null||rows[3]!==null||!rows[0]&&!rows[1])bad();
++ return rows.slice(0,2).map(row=>{
++  if(row===null)return null;
++  if(!keys(row,['name','profile'])||typeof row.name!=='string'||!row.name.trim()||row.name.length>48)bad();
++  const p=row.profile;
++  if(!keys(p,['schema','output','enabled','channels','audio','settings','device'])||p.schema!==2||p.output!==output||
++     typeof p.enabled!=='boolean'||!keys(p.channels,['left','right'])||!['left','right'].every(k=>validBands(p.channels[k]))||
++     !['audio','settings','device'].every(k=>keys(p[k],[])))bad();
++  return p;
++ });
++}
++function compareMessage(s){$('compare-feedback').textContent=s;}
++function paintPair(){
++ if(!state)return;
++ const [a,b]=pair();
++ const meta=[a,b].map((p,i)=>'AB'[i]+' · '+(p?'EQ '+(p.enabled?'ON':'OFF'):'vuoto'));
++ $('compare-title').textContent=NAMES[out()]+'  /  '+meta.join('  /  ');
++ $('compare-export').dataset.unavailable=String(!a&&!b);
++ $('compare-swap').dataset.unavailable=String(!a||!b);
++ $('compare-clear').dataset.unavailable=String(!a&&!b);
++ const body=$('compare-rows');body.replaceChildren();
++ $('compare-table').hidden=!a||!b;
++ if(!a||!b)return;
++ let changes=0;
++ const desc=v=>[filterType(v),v.frequency+' Hz',v.gain+' dB','Q '+v.q].join(' · ');
++ for(const side of ['left','right']){
++  for(let i=0;i<5;i++){
++   const l=a.channels[side][i],r=b.channels[side][i];
++   const diff=['frequency','gain','q','type'].some(k=>l[k]!==r[k]);
++   if(diff)changes++;
++   const tr=node('tr');
++   tr.append(node('th',{},(side==='left'?'L':'R')+' '+(i+1)),node('td',{},desc(l)),node('td',{},desc(r)),node('td',{},diff?'Diversa':'Uguale'));
++   body.append(tr);
++  }
++ }
++ $('compare-count').textContent=changes+(changes===1?' banda diversa su 10':' bande diverse su 10')+(a.enabled!==b.enabled?' · stato EQ diverso':' · stesso stato EQ');
++}
++function bindPair(){
++ const update=msg=>{paintPair();gate();compareMessage(msg);};
++ function available(){return validInputs()&&!autoSync.active&&!importing;}
++ for(const [i,key] of ['a','b'].entries())$('compare-'+key).onclick=()=>{
++  if(!available())return;
++  try{
++   const p=captureEq(),rows=pair();
++   if(rows[i]&&!confirm('Sostituire la copia locale '+key.toUpperCase()+'?'))return;
++   rows[i]=p;update('Copiati i valori confermati dal DAC.');
++  }catch(e){compareMessage(e.message);}
++ };
++ $('compare-swap').onclick=()=>{if(available()&&pair().every(Boolean)){pair().reverse();update('Colonne scambiate. Audio invariato.');}};
++ $('compare-clear').onclick=()=>{if(available()&&confirm('Rimuovere le due copie locali di questa uscita?')){comparisons.delete(out());update('Copie locali rimosse.');}};
++ $('compare-export').onclick=()=>{
++  if(!available()||!pair().some(Boolean))return;
++  const url=URL.createObjectURL(new Blob([JSON.stringify(pairDocument(),null,2)],{type:'application/json'}));
++  const link=node('a',{href:url,download:'RME-EQ-'+out()+'-AB.json'});link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
++  compareMessage('Esportazione avviata. Il file contiene solo le curve locali.');
++ };
++ $('compare-file').onchange=async()=>{
++  const f=$('compare-file').files[0];$('compare-file').value='';
++  if(!f||!available())return;
++  const id=state.identity,o=out(),original=pair();
++  importing=true;
++  try{
++   if(f.size>65536||!f.name.toLowerCase().endsWith('.json'))throw Error('Scegli un file JSON non superiore a 64 KiB.');
++   const rows=parsePair(await f.text(),o);
++   if(!validInputs()||autoSync.active||state.identity!==id||out()!==o||original!==pair())throw Error('Stato variato. Ripeti l’importazione.');
++   if(original.some(Boolean)&&!confirm('Sostituire il confronto locale di '+NAMES[o]+' con il contenuto del file?'))return;
++   comparisons.set(o,rows);update('Confronto importato solo in questa pagina. Audio invariato.');
++  }catch(e){compareMessage(e instanceof SyntaxError?'JSON non leggibile.':e.message);}
++  finally{importing=false;}
++ };
++ $('compare-panel').addEventListener('toggle',()=>{if($('compare-panel').open){paintPair();gate();}});
++}
++
+ async function boot(){
++ bindPair();
+  autoSync=new RMEAutoSync({write:writeAutomatic,valid:validInputs,paint:syncPaint,failed:error=>{if(error.freshState)adopt(error.freshState,true,false);tell(error.message||'Il DAC non ha confermato la modifica. Rileggi o riprova.',true);}});
+  graph=new EqGraph($('graph'),{change:bandChange,select:id=>{$('bands').querySelectorAll('tr').forEach(n=>n.classList.toggle('selected-band',Number(n.dataset.band)===id));},inspect:p=>$('graph-inspect').textContent=Math.round(p.frequency)+' Hz · '+p.gain.toFixed(1)+' dB | Trascina · rotella per Q'});
+@@ -496,5 +638,5 @@
+  document.querySelectorAll('[data-view]').forEach(n=>n.onclick=()=>switchPage(n.dataset.view));
+  document.querySelectorAll('[data-side]').forEach(n=>n.onclick=()=>{side=n.dataset.side;renderBands();draw();gate();});
+- $('output').onchange=()=>{render();renderHardware();};
++ $('output').onchange=()=>{compareMessage('');render();renderHardware();};
+  $('read').onclick=()=>run(async()=>{
+   await ensureSession();
+@@ -520,5 +662,8 @@
+  $('chip').onchange=()=>run(async()=>{await api('api/rme/context',{chip:$('chip').value,expected_identity:state.identity});await refresh();tell('Revisione dichiarata salvata nel plugin. DAC invariato.');});
+  window.addEventListener('pagehide',()=>{remember();editStore?.flush();});
+- gate();
++ gate();paintStatus();
++ document.addEventListener('visibilitychange',()=>{
++   if(!document.hidden&&!pollInFlight&&pollingAllowed())watch();
++ });
+  watch();
+ }
+--- a/DaphileRME/install.xml
++++ b/DaphileRME/install.xml
+@@ -3,5 +3,5 @@
+   <name>PLUGIN_DAPHILERME</name>
+   <module>Plugins::DaphileRME::Plugin</module>
+-  <version>0.5.26</version>
++  <version>0.5.28</version>
+   <description>PLUGIN_DAPHILERME_DESC</description>
+   <creator>Daphile custom project</creator>

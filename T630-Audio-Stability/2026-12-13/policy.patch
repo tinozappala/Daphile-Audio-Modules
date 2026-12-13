@@ -1,0 +1,108 @@
+--- a/usr/local/share/daphile-release/hdo/c33-pinned-irq/c33_policy.py
++++ b/usr/local/share/daphile-release/hdo/c33-pinned-irq/c33_policy.py
+@@ -44,5 +44,5 @@
+ 
+ def authorized():
+-    need(os.geteuid()==0 and rd("/version")=="fw2612050895" and
++    need(os.geteuid()==0 and rd("/version")=="fw2612130634" and
+          rd("/sys/class/dmi/id/product_name").startswith("HP t630"),"different hardware or firmware")
+     need(json.loads(rd(RELEASE)).get("release")==PIN,"different Camilla package")
+@@ -256,5 +256,78 @@
+ 
+ 
++# C140. Only the native, idle-managed RME player, never a loopback or test client.
++import hashlib
++RME_BIN_SHA="7555832f4a930e00e11ebd7529a9ecab5a4d1e11a979c003bfb8ea641c4f0846"
++RME_MASK=[0,1]
++
++
++def rme_target(key=None):
++    if (P("/mnt/hdd/system/daphile-audio-host/native/route.json")).exists():
++        return None
++    if key is not None:
++        candidates=[PROC/str(key[0][0])]
++    else:
++        candidates=PROC.glob("[0-9]*")
++    for p in candidates:
++        try:
++            if rd(p/"comm") not in ("stock","squeezelite"):
++                continue
++            args=(p/"cmdline").read_bytes().split(b"\0")
++            if b"-o" not in args or args[args.index(b"-o")+1]!=b"hw:3,0" or b"-C" not in args or args[args.index(b"-C")+1]!=b"3":
++                continue
++            if not (PROC/"asound/card3/pcm0p/sub0/hw_params").samefile(PCM):
++                continue
++            binary=(p/"exe").stat()
++            token=(binary.st_dev,binary.st_ino,binary.st_size,binary.st_mtime_ns)
++            pid=identity(p)
++            if key is None:
++                if binary.st_size!=199616 or binary.st_uid!=0 or binary.st_mode&0o022 or hashlib.sha256((p/"exe").read_bytes()).hexdigest()!=RME_BIN_SHA:
++                    continue
++            elif (pid,token)!=(key[0],key[2]):
++                continue
++            fifo=[identity(t) for t in (p/"task").iterdir() if os.sched_getscheduler(int(t.name))==os.SCHED_FIFO and os.sched_getparam(int(t.name)).sched_priority==45]
++            if len(fifo)==1 and identity(p)==pid:
++                return pid,fifo[0],token
++        except (OSError,ValueError,IndexError):
++            continue
++    return None
++
++
++def rme_release(owned):
++    if owned is None:return
++    key,old=owned
++    try:
++        if identity(PROC/str(key[0][0]))==key[0] and identity(PROC/str(key[1][0]))==key[1] and sorted(os.sched_getaffinity(key[1][0]))==RME_MASK:
++            setmask(key[1],old)
++    except (FileNotFoundError,ProcessLookupError):
++        pass
++
++
++def rme_update(slot):
++    held=slot[0]
++    if held and rme_target(held[0])!=held[0]:
++        rme_release(held)
++        slot[0]=None
++        held=None
++    if held:
++        tid=held[0][1][0]
++        if sorted(os.sched_getaffinity(tid))!=RME_MASK:
++            slot[0]=None
++            return "external"
++        return tid
++    key=rme_target()
++    if not key:return None
++    tid=key[1][0]
++    old=sorted(os.sched_getaffinity(tid))
++    if old!=[0,1,2,3]:return "external"
++    if rme_target(key)!=key:return None
++    slot[0]=(key,old)
++    setmask(key[1],RME_MASK)
++    return tid
++
++
++
+ def monitor():
++    rme_slot=[None]
+     spec=authorized()
+     fitted=spec["housekeeping"]
+@@ -310,5 +383,9 @@
+                         need(sorted(os.sched_getaffinity(pid))==fitted,"service set by another owner")
+                     live.setdefault(label,[]).append(sorted(os.sched_getaffinity(pid)))
+-            ready={"state":"active","irq":irq,"requested":pin,"effective":irq_current(irq)[1],"original_irq":irq0,
++            try:
++                native_tid=rme_update(rme_slot)
++            except (OSError,ValueError,RuntimeError,IndexError) as e:
++                native_tid=type(e).__name__
++            ready={"rme_output_tid":native_tid,"state":"active","irq":irq,"requested":pin,"effective":irq_current(irq)[1],"original_irq":irq0,
+                    "services":live,"t2_audio_cpus":[2,3],"module":PIN,"owned_task_count":len(saved),"pid":os.getpid()}
+             if ready!=active:
+@@ -323,4 +400,8 @@
+         errors.append(type(exc).__name__+": "+str(exc).splitlines()[0][:230])
+     finally:
++        try:
++            rme_release(rme_slot[0])
++        except Exception as exc:
++            errors.append("native affinity rollback: "+type(exc).__name__)
+         for key,(old,label) in reversed(list(saved.items())):
+             try:

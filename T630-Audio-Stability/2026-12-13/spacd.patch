@@ -1,0 +1,9 @@
+--- a/etc/init.d/spacd
++++ b/etc/init.d/spacd
+@@ -14,5 +14,5 @@
+ stop() {
+     ebegin "Stopping audio player daemon"
+-    start-stop-daemon --stop --retry 10 --pidfile /run/spacd/spacd.pid
++    start-stop-daemon --stop --retry TERM/10/TERM/4 --pidfile /run/spacd/spacd.pid
+     eend $? "Failed to stop spacd"
+ }

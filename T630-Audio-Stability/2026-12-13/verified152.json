@@ -1,0 +1,126 @@
+{
+  "delta": {
+    "etc/conf.d/daphile-rme-native-idle": [
+      null,
+      [
+        33188,
+        0,
+        0,
+        "8c6cfbdcbe0dc0609758926d6023002b516a62743a7927b5a6f0a110584bf4e3"
+      ]
+    ],
+    "etc/init.d/spacd": [
+      [
+        33261,
+        0,
+        0,
+        "dbd718ab379e7e2a917537284c64c933b71ddade93c40f38c73b333cf39dc68d"
+      ],
+      [
+        33261,
+        0,
+        0,
+        "ad18fb87c50f8150755cdc9ba67496d526f16e3062e1529bfb7d5bc3b47826cb"
+      ]
+    ],
+    "opt/mediaserver/Slim/Plugin/FullTextSearch/Plugin.pm": [
+      [
+        33188,
+        0,
+        0,
+        "b872b24ec4e0fd8cf69f8a607c6ac60a6a09a88048ce31798b26970fa0dde267"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "c133b44fbe4aea17bfa7bfcf1f5980bdcc487313277a908a6f5232485cd96aed"
+      ]
+    ],
+    "usr/local/libexec/daphile-rme-native-idle.py": [
+      [
+        33261,
+        0,
+        0,
+        "19bee5270f8a64c6dae21044da27c3ec6a521fcd061d8e58b112e83b7dfa2aba"
+      ],
+      [
+        33261,
+        0,
+        0,
+        "c0b91c5eb1df9440627f0fe6b9e74370ca58efeeb1addf8b7d6b7ff846b05ddf"
+      ]
+    ],
+    "usr/local/share/daphile-release/hdo/c33-pinned-irq/c33_factory_boot.py": [
+      [
+        33188,
+        0,
+        0,
+        "064fecd0138a0d2525630fff26e0df6eab6a57470c6bde8386c7a2cb4019fdc8"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "66da6c9a469a4322d989249950e4e93547066ed02f35ec4b7f87409846b86099"
+      ]
+    ],
+    "usr/local/share/daphile-release/hdo/c33-pinned-irq/c33_policy.py": [
+      [
+        33188,
+        0,
+        0,
+        "c5467a57dd61c232d53865e99ba764ab3e3ec4622e7c10f0f4bc0555848b997c"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "8f1b3021f64bb8989c778bd3741aebd95c70888c11569e036a4b57a38eb5ede8"
+      ]
+    ],
+    "usr/local/share/daphile-release/release.json": [
+      [
+        33188,
+        0,
+        0,
+        "3c4f3a0f2d40e53556e58fdd5a60f925972df628fb6bdf472a942560f1ffb945"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "d9d67f4a77c164786a6ff3faf3a177b9a5d311169f1aab0881a7bfbe5a3a40ca"
+      ]
+    ],
+    "version": [
+      [
+        33060,
+        0,
+        0,
+        "e9ec043844839c4eed045df11c86671cd2c6d953d43cadc8a862c911be24c842"
+      ],
+      [
+        33060,
+        0,
+        0,
+        "cb6a604b488a769e0e71cf5b1a08695f0850705520a30eafd9226d0db6bf9ecf"
+      ]
+    ]
+  },
+  "initrd_unchanged": true,
+  "inputs": {
+    "boot142.py": "12c83bfeb7ed43a0b0a34be01f0c419c39062e104f824ceac9876d3d5d7a345b",
+    "compose142.py": "6d756bc8ffa36cb1909019ebe0b8402112df31ac3b23f15016834e1921b6a00e",
+    "factory142.py": "7cb2fded01d01aee1007764406e43a4768f3ad61767897683be869465a91a9d6",
+    "root142.sq": "122a276bd3f3bbe7eaec0e5af7ee432d326a94d1bd2e36438c799e7d8f794735"
+  },
+  "iso": "Daphile-fw2612130634-C152-6.12.117-rt23-t630-RME.iso",
+  "kernel": "6.12.117-rt23-daphile-a07-transition-lab",
+  "kernel_unchanged": true,
+  "parent": "6ae451c72c50a54ed54278ef251a79e72ad24a20ae4204a41297baa9d8d5a899",
+  "sha256": "f7796c8896798fb010952257679960473128dff9fd1779aecc0377a45edebf45",
+  "size": 886308864,
+  "verified_entries": 32290,
+  "version": "fw2612130634"
+}
