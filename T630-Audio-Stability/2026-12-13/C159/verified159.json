@@ -1,0 +1,144 @@
+{
+  "c153_tests": 14,
+  "delta": {
+    "usr/local/libexec/daphile-rme-native-idle.py": [
+      [
+        33261,
+        0,
+        0,
+        "f1faa067631b378b963213ff1bbaec6d693a21226ee76944e18b9ef03f4c1a64"
+      ],
+      [
+        33261,
+        0,
+        0,
+        "2c6f96df9b7c4374b314dd54a89fe8be8cebd145e389cca45878630068a270a8"
+      ]
+    ],
+    "usr/local/share/daphile-release/audio-host/approvals.json": [
+      [
+        33188,
+        0,
+        0,
+        "04c3bde9d5d54ab1084122b38631bddd4ed3d780eb186f2ec85ed3404dd48202"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "5145ac829f00af02e8e5c7a70d7ec19d1cbd5b16bf214313cb9ff3c7e779b441"
+      ]
+    ],
+    "usr/local/share/daphile-release/audio-host/bundles/DaphileRME-0.5.30.zip": [
+      null,
+      [
+        33188,
+        0,
+        0,
+        "2aa68d5d27826931cfd261f65ba0b3de37daef2876fc3493da49fc8c287279ac"
+      ]
+    ],
+    "usr/local/share/daphile-release/hdo/c33-pinned-irq/c33_factory_boot.py": [
+      [
+        33188,
+        0,
+        0,
+        "47f09d3a1695b14bcb7f7a20ff778594efaf416831804cbc4241b0f0a0d2e441"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "31cf54446c405762ba5174c49b5f3494230cdb6ad5588b2e464cdf2ed904532f"
+      ]
+    ],
+    "usr/local/share/daphile-release/hdo/c33-pinned-irq/c33_policy.py": [
+      [
+        33188,
+        0,
+        0,
+        "934afc5974604c2ed91a891cb546e7c0fad65a9dc630fef67b592f146ba50ab2"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "305e28f9f004cc24aa823229d2e303516375c12872e892fe8e59e59ff0958145"
+      ]
+    ],
+    "usr/local/share/daphile-release/plugins/DaphileRME/backend/rme/ui/studio.js": [
+      [
+        33188,
+        0,
+        0,
+        "7a006501dce3b4f9a838ec47b622381b01af829b40916fdfcb133744000de9fb"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "848cac6b9bd745d7c3cb8ca3527f2579e59da63d94ebe14e5c92828e4500b237"
+      ]
+    ],
+    "usr/local/share/daphile-release/plugins/DaphileRME/install.xml": [
+      [
+        33188,
+        0,
+        0,
+        "d9ee2392347874321708a49cb58d495d17a07cfc326c343d381d19a7bcc9c7ec"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "5cbc3dc7d81cced42a0d59800cf5b01d78cfb50bfc1ea514294241189b2be543"
+      ]
+    ],
+    "usr/local/share/daphile-release/release.json": [
+      [
+        33188,
+        0,
+        0,
+        "342cca2457953e536809ef8ab635eb4c4c473619734b1d1a38a98a733ecc27b2"
+      ],
+      [
+        33188,
+        0,
+        0,
+        "3aa558a209f1ee5fd25125644c9af504e470ef4194cd5fffb23a4d99290dfa04"
+      ]
+    ],
+    "version": [
+      [
+        33060,
+        0,
+        0,
+        "6b6bb7a832623398fe3b6ebcc8106a324f14b30c81fe7911ce7c1dccce18da5d"
+      ],
+      [
+        33060,
+        0,
+        0,
+        "0e8c4beb7fe1d590d58af925a2744637014b56385a846f39d3a3be51528cf95e"
+      ]
+    ]
+  },
+  "initrd_unchanged": true,
+  "inputs": {
+    "boot154.py": "b58241d0f7cb7fc0e7dc6da7d062393e972e9335a342e285815db11c0c2ff7b1",
+    "compose154.py": "965fc1ef3ffbd1e28fd55ec0ddc220fcae205ed9b306f00872059f09ff87237f",
+    "factory154.py": "e4bba9774fc45fcef0122fe9ab826733222ccb4efd2ac0c5256a921bc486a61b",
+    "root154.sq": "84c1ce33e2d673a8573f73bf580ff87f9e5dfa582544e574a6c110f21deede6d"
+  },
+  "iso": "Daphile-fw2612130812-C159-6.12.117-rt23-t630-RME.iso",
+  "kernel": "6.12.117-rt23-daphile-a07-transition-lab",
+  "kernel_unchanged": true,
+  "members": 32,
+  "module": "2aa68d5d27826931cfd261f65ba0b3de37daef2876fc3493da49fc8c287279ac",
+  "parent": "64fb1b2454a30951bf6000c8bd5ea90a1707a24f5adde2d68df64e3dc176df32",
+  "sha256": "42c4fa114ff3702f92eeb51f3cde1c857e8e8464bdc08cc26c4cdc881d8bc5f3",
+  "size": 886439936,
+  "studio": "848cac6b9bd745d7c3cb8ca3527f2579e59da63d94ebe14e5c92828e4500b237",
+  "verified_entries": 32291,
+  "version": "fw2612130812"
+}

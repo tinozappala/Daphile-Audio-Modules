@@ -1,0 +1,58 @@
+[
+  {
+    "firmware": "bios",
+    "version": "9.0.3",
+    "web_ms": 36153.052,
+    "lms_ms": 34576.596,
+    "player_ms": 36158.537,
+    "passed": true,
+    "rme_js_sha256": "848cac6b9bd745d7c3cb8ca3527f2579e59da63d94ebe14e5c92828e4500b237",
+    "median_ms": 3.403,
+    "max_ms": 8.401,
+    "isolated": true,
+    "exited": true,
+    "rpc_ms": [
+      8.401,
+      3.019,
+      3.623,
+      3.675,
+      3.08,
+      3.781,
+      3.511,
+      3.172,
+      3.436,
+      2.446,
+      2.833,
+      3.37
+    ],
+    "sha256": "42c4fa114ff3702f92eeb51f3cde1c857e8e8464bdc08cc26c4cdc881d8bc5f3"
+  },
+  {
+    "firmware": "uefi",
+    "version": "9.0.3",
+    "web_ms": 58672.594,
+    "lms_ms": 56968.247,
+    "player_ms": 59395.355,
+    "passed": true,
+    "rme_js_sha256": "848cac6b9bd745d7c3cb8ca3527f2579e59da63d94ebe14e5c92828e4500b237",
+    "median_ms": 3.2809999999999997,
+    "max_ms": 10.052,
+    "isolated": true,
+    "exited": true,
+    "rpc_ms": [
+      10.052,
+      3.399,
+      3.113,
+      3.252,
+      2.78,
+      2.98,
+      3.805,
+      7.626,
+      3.31,
+      2.766,
+      2.6,
+      3.438
+    ],
+    "sha256": "42c4fa114ff3702f92eeb51f3cde1c857e8e8464bdc08cc26c4cdc881d8bc5f3"
+  }
+]

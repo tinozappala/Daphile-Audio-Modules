@@ -1,0 +1,70 @@
+--- a/DaphileRME/backend/rme/ui/studio.js
++++ b/DaphileRME/backend/rme/ui/studio.js
+@@ -96,6 +96,39 @@
+  state=clone(next);recoveryRequired=Boolean(next.pending);stateGeneration++;remember();if(paint)render();return conflicts;
+ }
++let backgroundRead=null;
++
++function usableSnapshot(v){
++ return !!v&&!v.error&&v.refreshing===false&&validState(v.state)&&
++        Number.isFinite(v.age_seconds)&&v.age_seconds>=0&&v.age_seconds<15;
++}
++async function autoRead(){
++ const deadline=performance.now()+6000;
++ for(;;){
++  const value=await api('api/rme/state');
++  if(!state||checking||value.refreshing!==true||value.error)return value;
++  // Stay behind the same barrier across multiple refresh replies. A long
++  // inventory is a read error, not permission to send an old command.
++  if(performance.now()>=deadline)throw Error('DAC refresh timeout');
++  await new Promise(resolve=>setTimeout(resolve,400));
++ }
++}
++async function waitForRead(pending,reading){
++ const start=performance.now();
++ let v,timer;
++ try{
++  const expired=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1800);});
++  v=await Promise.race([pending,expired]);
++ }catch{v=null;}finally{clearTimeout(timer);}
++ if(!usableSnapshot(v)||performance.now()-start>1800||document.hidden||
++    (!reading&&(!state||state.identity!==v.state.identity||state.revision!==v.state.revision||
++      !equal(state.context,v.state.context)||!equal(state.pending,v.state.pending)||
++      !equal(state.hardware_names,v.state.hardware_names)))){
++  availability(true,false);
++  throw Error('Lettura in corso o stato cambiato. Nessun comando inviato. Rileggi il DAC.');
++ }
++}
+ async function api(path,body){
+  const reading=body===undefined||['api/rme/snapshot','api/rme/memory/read'].includes(path);
++ if(body!==undefined&&backgroundRead)await waitForRead(backgroundRead,reading);
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),body===undefined?5000:reading?20000:30000);
+@@ -478,10 +511,11 @@
+  if(pollInFlight||!pollingAllowed())return;
+  const generation=stateGeneration;pollInFlight=true;
+- // A GET may itself start a hardware inventory. Lock before sending it.
+- availability(true,true);
++ // Keep a confirmed view usable. Serialize commands behind the read instead.
++ if(!state||checking)availability(true,true);
+  try{
+   await ensureSession();
+   if(generation!==stateGeneration||!pollingAllowed())return;
+-  const value=await api('api/rme/state');
++  backgroundRead=autoRead();
++  const value=await backgroundRead;
+   // Never repaint from an older request after a read/write, or while the
+   // user has started interacting with controls since this request began.
+@@ -489,4 +523,5 @@
+   if(value.error)throw Error('DAC');
+   if(value.refreshing===true){
++    availability(true,true);
+     const age=Number.isFinite(value.age_seconds)?' · dati di '+Math.round(value.age_seconds)+' s fa':'';
+     $('connection').textContent=(value.state?'Aggiornamento DAC':'Prima lettura del DAC…')+age;
+@@ -508,5 +543,5 @@
+   }
+  }finally{
+-  pollInFlight=false;gate();
++  backgroundRead=null;pollInFlight=false;gate();
+   if(state)renderStatus();
+  }
