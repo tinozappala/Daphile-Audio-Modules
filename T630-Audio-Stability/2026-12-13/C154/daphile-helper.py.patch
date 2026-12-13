@@ -1,0 +1,17 @@
+--- a/usr/local/libexec/daphile-helper.py
++++ b/usr/local/libexec/daphile-helper.py
+@@ -96,7 +96,12 @@
+         if d.get('state')=='active':
+             if role=='usb':
+-                if d.get('version')!=1 or d.get('invocation')!='boot' or d.get('usb3')!={'1':'0','2':'1','3':'1','4':'1'}:return {}
++                if d.get('version')!=2 or d.get('invocation')!='boot' or d.get('usb3')!={'1':'0','2':'1','3':'1','4':'1'}:return {}
+                 h=d.get('usb2')
+-                if not isinstance(h,dict) or len(h)<6 or any(v!='0' for v in h.values()):return {}
++                root=d.get('usb2_root')
++                if not isinstance(root,str) or not root.startswith('usb') or not root[3:].isdigit():return {}
++                if not isinstance(h,dict) or len(h)<6:return {}
++                if any(root+'-port'+str(i) not in h for i in range(1,5)):return {}
++                blocked={root+'-port2',root+'-port3'}
++                if any(v!=('1' if k in blocked else '0') for k,v in h.items()):return {}
+             elif d.get('pcm_closed') is not True or d.get('timeout_seconds')!=3 or type(d.get('changed'))!=bool:return {}
+             elif d['changed'] and (d.get('restored_launcher') is not True or d.get('queue_preserved') is not True):return {}

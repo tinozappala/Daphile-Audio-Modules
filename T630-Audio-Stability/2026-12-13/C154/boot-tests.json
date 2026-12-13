@@ -1,0 +1,76 @@
+{
+  "bios": {
+    "passed": true,
+    "isolated": true,
+    "hardware": false,
+    "identity": true,
+    "rt": true,
+    "ram": true,
+    "web_ms": 51619.992,
+    "lms_ms": 50231.445,
+    "player_ms": 52351.372,
+    "median_ms": 24.3155,
+    "max_ms": 71.647,
+    "unchanged": true,
+    "exited": true,
+    "sha256": "64fb1b2454a30951bf6000c8bd5ea90a1707a24f5adde2d68df64e3dc176df32",
+    "rpc_ms": [
+      18.762,
+      5.866,
+      23.473,
+      6.805,
+      7.983,
+      67.885,
+      27.946,
+      25.158,
+      10.161,
+      71.647,
+      44.071,
+      37.045
+    ],
+    "version": "9.0.3",
+    "devices": [
+      [
+        "daphile",
+        1
+      ]
+    ]
+  },
+  "uefi": {
+    "passed": true,
+    "isolated": true,
+    "hardware": false,
+    "identity": true,
+    "rt": true,
+    "ram": true,
+    "web_ms": 75230.45,
+    "lms_ms": 67009.981,
+    "player_ms": 75255.73,
+    "median_ms": 3.311,
+    "max_ms": 4.294,
+    "unchanged": true,
+    "exited": true,
+    "sha256": "64fb1b2454a30951bf6000c8bd5ea90a1707a24f5adde2d68df64e3dc176df32",
+    "rpc_ms": [
+      4.294,
+      3.848,
+      3.128,
+      3.058,
+      3.348,
+      3.308,
+      3.145,
+      2.633,
+      3.314,
+      3.071,
+      3.376,
+      3.411
+    ],
+    "version": "9.0.3",
+    "devices": [
+      [
+        "daphile",
+        1
+      ]
+    ]
+  }
+}

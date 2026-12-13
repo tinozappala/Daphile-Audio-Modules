@@ -1,0 +1,124 @@
+--- a/usr/local/libexec/daphile-usb3-dac-policy.py
++++ b/usr/local/libexec/daphile-usb3-dac-policy.py
+@@ -21,4 +21,4 @@
+ MARKER = "etc/daphile-usb3-dac.disable"
+-VERSION = 1
++VERSION = 2
+ 
+ class Skip(Exception):
+@@ -113,48 +113,86 @@
+     if len(protected_usb2) < 6 or not set(p.name for p in hports.values()) <= protected_usb2.keys():
+         raise Pending("usb2-inventory-not-ready")
+-    if set(protected_usb2.values()) != {"0"}:
++    peers={p.name for p in companion_ports(hs,ss)}
++    if any(v!="0" for k,v in protected_usb2.items() if k not in peers):
+         raise Skip("usb2-not-all-enabled")
+     if flag(sports[KEEP]) != "0":
+         raise Skip("protected-usb3-port-disabled")
+-    for slot in DROP:
+-        if (sports[slot] / "device").exists() or children_on(ss, slot):
+-            raise Skip("spare-usb3-port-in-use")
+     if opt(root / PCM) not in (None, "closed"):
+         raise Pending("dac-pcm-busy")
+     return hs, ss, sports, protected_usb2
+ 
++def companion_ports(hs,ss):
++    hp,sp=ports(hs),ports(ss)
++    for i in (2,3):
++        if (hp[i]/"peer").resolve()!=sp[i].resolve() or (sp[i]/"peer").resolve()!=hp[i].resolve():
++            raise Pending("companion-map-not-ready")
++    if (hp[4]/"peer").exists() or (sp[4]/"peer").exists():
++        raise Skip("unexpected-port4-map")
++    return [hp[2],hp[3]]
++
++def guard_device(root,hub,slot):
++    # A storage device may already be present before the OpenRC service.
++    dev=hub/(hub.name[3:]+"-"+str(slot))
++    if not dev.exists():
++        if children_on(hub,slot):raise Pending("device-changing")
++        return
++    if opt(dev/"idVendor")==DAC["idVendor"] and opt(dev/"idProduct")==DAC["idProduct"]:
++        raise Skip("dac-on-another-port")
++    interfaces=list(dev.glob(dev.name+":*"))
++    if not interfaces:raise Pending("interface-not-ready")
++    if any(opt(p/"bInterfaceClass")!="08" for p in interfaces):
++        raise Skip("unexpected-non-storage-device")
++    blocks=[b for b in (root/"sys/class/block").glob("*") if dev.resolve() in b.resolve().parents]
++    if not blocks:raise Pending("disk-not-ready")
++    ids={read(b/"dev") for b in blocks}
++    if any(line.split()[2] in ids for line in read(root/"proc/self/mountinfo").splitlines()):
++        raise Skip("storage-mounted")
++    if any(any((b/"holders").iterdir()) for b in blocks):raise Skip("storage-held")
++    swaps={Path(l.split()[0]).resolve().name for l in read(root/"proc/swaps").splitlines()[1:]}
++    if swaps.intersection(b.name for b in blocks):raise Skip("storage-swap")
++    if any(int(v) for b in blocks for v in read(b/"inflight").split()):raise Pending("storage-io")
++    for fd in (root/"proc").glob("[0-9]*/fd/*"):
++        try:link=os.readlink(fd)
++        except FileNotFoundError:continue
++        if link in {"/dev/"+b.name for b in blocks}:raise Pending("storage-open")
++
+ def apply(root, writer=write):
+-    hs, ss, sports, usb2 = inspect(root)
++    hs, ss, sports, before2 = inspect(root)
++    hp=companion_ports(hs,ss)
+     before = {k: flag(port) for k, port in sports.items()}
+     owned = []
++    after2=dict(before2)
++    for node in hp:after2[node.name]="1"
++    order=[(hs,i,ports(hs)[i]) for i in (2,3)]+[(ss,i,sports[i]) for i in DROP]
++    for hub,slot,node in order:guard_device(root,hub,slot)
+     try:
+-        for slot in DROP:
+-            now = inspect(root)
+-            if now[:2] != (hs, ss) or now[3] != usb2 or flag(sports[slot]) != before[slot]:
+-                raise RuntimeError("port-state-changed-during-application")
+-            if before[slot] == "0":
+-                owned.append(slot)
+-                writer(sports[slot], "1")
+-            if flag(sports[slot]) != "1":
+-                raise RuntimeError("write-did-not-stick")
+-        check = inspect(root)
+-        after = {k: flag(port) for k, port in sports.items()}
+-        if check[:2] != (hs, ss) or check[3] != usb2 or after != {1:"0", 2:"1", 3:"1", 4:"1"}:
++        for hub,slot,node in order:
++            if flag(node)=="0":
++                if inspect(root)[:2]!=(hs,ss):raise RuntimeError("root-changed")
++                guard_device(root,hub,slot)
++                owned.append(node)
++                writer(node,"1")
++            if flag(node)!="1":raise RuntimeError("write-did-not-stick")
++        for _ in range(25):
++            if all(not children_on(hub,slot) and not (node/"device").exists() for hub,slot,node in order):break
++            time.sleep(.08)
++        else:raise RuntimeError("still-enumerated")
++        check=inspect(root)
++        after={k:flag(port) for k,port in sports.items()}
++        if check[:2]!=(hs,ss) or check[3]!=after2 or after!={1:"0",2:"1",3:"1",4:"1"}:
+             raise RuntimeError("failed-final-readback")
+     except Exception as error:
+-        failed = []
+-        for slot in reversed(owned):
++        failed=[]
++        for node in reversed(owned):
+             try:
+-                if flag(sports[slot]) == "1":
+-                    writer(sports[slot], "0")
+-                if flag(sports[slot]) != "0":
+-                    failed.append(slot)
+-            except Exception:
+-                failed.append(slot)
+-        status = "rollback-incomplete" if failed else "rolled-back"
++                if flag(node)=="1":writer(node,"0")
++                if flag(node)!="0":failed.append(node.name)
++            except Exception:failed.append(node.name)
++        status="rollback-incomplete" if failed else "rolled-back"
+         raise RuntimeError(f"{status} ({type(error).__name__}): ports {failed}") from error
+-    return dict(state="active", controller=PCI, usb2=usb2, usb3=after,
+-                usb3_before=before, changed=owned, usb3_root=ss.name, usb2_root=hs.name,
+-                pcm=opt(root / PCM))
++    return dict(state="active",controller=PCI,usb2=after2,usb2_before=before2,usb3=after,
++                usb3_before=before,changed=[i for i in DROP if sports[i] in owned],
++                changed_hs=[i for i in (2,3) if ports(hs)[i] in owned],
++                usb3_root=ss.name,usb2_root=hs.name,pcm=opt(root / PCM))
+ 
+ def publish(folder, outcome):
