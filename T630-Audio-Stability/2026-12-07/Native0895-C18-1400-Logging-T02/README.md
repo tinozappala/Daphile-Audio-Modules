@@ -1,0 +1,7 @@
+# Native0895 C18 — scoped physical results
+
+On the HP t630, three single-factor 1.2/1.4/1.2 GHz crossovers reduced the combined scheduled runtime of the four audio workers by 7.55%, 7.90%, and 8.20% against the better control during 44.1 kHz PCM playback. No XRUN or trace loss was observed. Wake-to-run p99 did not improve consistently, and one contrast regressed. The actual CamillaDSP File-to-File control also reduced CPU time by 9.22–12.25% with identical PCM output in all nine arms. The ISO and production setpoint are unchanged.
+
+All 2,808 application log messages were delivered under native playback at 24 per second. Logger affinity did not deliver a repeatable CPU or p99 gain. The temporary, indexed one-track queue resolved the missing LMS aggregate list during testing. The original queue, profile and RME state were restored and checked. This does not ship a new LMS or Camilla fallback.
+
+The native RME USB clock observation admitted 5,189 paired transfers in its tighter sampling attempt, with a 56.897 microsecond p99 conversion-interval width. A separately counted FUTEX_WAKE/proc fixture matched wake, switch-in, and switch-out counts on both selected t630 cores and in the clone. The shipped Squeezelite imports both writei and mmap_commit. The hardware writer provenance, observer cost, and general R22 admission remain open. No user media or private machine paths are published.
